@@ -1,0 +1,78 @@
+<!doctype html><html lang="ja"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>音を探す · Nitaoto</title><link rel="stylesheet" href="common.css"><link rel="stylesheet" href="sounds.css">
+<link rel="stylesheet" href="compare.css"></head><body data-page="2"><header class="bar"></header>
+<script src="sound-art.js"></script><script src="ui.js"></script><script src="shelf.js"></script><main tabindex="-1" id="main">
+<div id="catalog">
+<div class="between pageTitle"><h1>音を探す</h1><span id="summary"></span></div>
+<div class="shelves" role="group" aria-label="録音の表示範囲"><button data-view="all">すべて</button><button data-view="saved">お気に入り <span id="savedCount"></span></button><button data-view="recent">再生履歴 <span id="recentCount"></span></button></div>
+<div id="historyTools" class="row" hidden><label><input type="checkbox" id="logging"> 履歴を残す</label><button id="forget">履歴を消去</button><small>「音を探す」で最後まで聴いた録音を、新しい順に30件まで表示します。</small></div>
+<div class="tools"><div class="searchbox" data-icon="search"><input type="search" id="query" disabled placeholder="音の名前・分類・録音者" aria-label="音を検索"></div><button id="filters" disabled aria-label="絞り込み" data-icon="tune" aria-expanded="false" aria-controls="filterBox"><span>絞り込み</span></button></div>
+<div id="filterBox" hidden><span class="select"><select id="family" aria-label="音の分類"><option value="">すべての分類</option></select></span><label><input type="checkbox" id="new"> 新着の音のみ</label><button id="reset">検索条件をクリア</button></div>
+<div id="catalogLoading" class="muted" role="status">録音の一覧を読み込んでいます…</div><div class="grid" hidden><section class="panel"><div class="between listtop"><b id="count" role="status"></b><small id="listHint">録音を選んでください</small></div><div id="items" role="group" aria-label="録音一覧"></div>
+<div id="pagebar" hidden><button id="pageBack" aria-label="前のページ">前へ</button><small id="pageNum" aria-live="polite"></small><button id="pageForward" aria-label="次のページ">次へ</button></div></section>
+<article><div id="empty" hidden><p id="emptyMsg"></p><button id="recover">すべての音を見る</button></div>
+<div id="detail">
+<div class="between"><span id="tag"></span><button id="favorite"></button></div>
+<div class="recordingTitle"><i id="recordArt" aria-hidden="true"></i><div><h2 id="name"></h2><div id="eng" class="muted"></div></div></div>
+<div class="recordings" id="choice" hidden><label for="take">録音を選ぶ</label><span class="select"><select id="take"></select></span></div>
+<audio id="player" preload="metadata"></audio>
+<div class="transport"><button id="play" aria-label="再生"></button><div class="seek"><div id="wave"></div><input id="seek" aria-label="再生位置" type="range" min="0" max="1000" value="0"></div><span id="time"></span></div>
+<div class="between levels"><div class="volume" data-icon="volume"><input id="volume" type="range" min="0" max="100" value="55" aria-label="音量"></div><div class="switcher"><button id="prev">前の音</button><button id="next">次の音</button></div></div>
+<p role="alert" id="failed"></p>
+<button id="explore" class="primary" data-icon="audio">似た音を探す</button><p id="blocked" class="hint" hidden></p>
+<details id="info"><summary>録音情報と出典</summary><div class="muted" id="metrics"></div><div class="muted" id="source"></div><a id="lic" target="_blank" rel="noopener"></a>　<a id="link" target="_blank" rel="noopener"></a></details>
+</div></article></div>
+<footer>
+<details>
+<summary>音の分析方法・出典・保存内容</summary>
+<h3>音の類似度</h3>
+<p>AとBで、音のエネルギーがどの音域に集中しているか、強い音や弱い音が全体の何割を占めるかを比べます。分布の重なりをそれぞれ100点満点で表し、2つの点数の平均を表示します。</p>
+<p>音が鳴る順番やタイミングは直接比べません。リズムが違っても、音域や強弱の分布が似ていれば高い点数になることがあります。</p>
+<h3>グラフの見方</h3>
+<dl class="chartGuide">
+<dt>波形</dt>
+<dd>録音を12.5ミリ秒ずつに区切り、各区間の波形の最小値から最大値までを縦線で描きます。横軸は時間です。縦線が長いほど、波形の振れ幅が大きいことを示します。</dd>
+<dt>スペクトログラム</dt>
+<dd>音を短い区間ごとに周波数成分に分け、その強さを色で表します。横軸は時間、縦軸は周波数です。上ほど高い音を示し、強い音ほど明るく表示されます。</dd>
+<dt>音域の割合</dt>
+<dd>低音（250&nbsp;Hz未満）、中音（250&nbsp;Hz以上、2&nbsp;kHz未満）、高音（2&nbsp;kHz以上）のエネルギーが録音全体に占める割合です。AとBのそれぞれで合計が100%になります。</dd>
+</dl>
+<details class="analysisNotes">
+<summary>計算の詳細</summary>
+<p>再生用の音声をモノラル、サンプリング周波数32&nbsp;kHzで解析します。短い録音では、グラフの末尾の斜線部分を計算に含めません。</p>
+<dl class="chartGuide">
+<dt>周波数の分析</dt>
+<dd>32ミリ秒（1,024サンプル）の区間を12.5ミリ秒ずつずらし、ハン窓をかけて短時間フーリエ変換（STFT）を行います。各周波数の振幅を2乗し、録音全体で足し合わせて音域ごとのエネルギーを求めます。</dd>
+<dt>スペクトログラムの色</dt>
+<dd>62.5&nbsp;Hzから16&nbsp;kHzまでを対数目盛りで48帯域に分けます。隣り合う2区間を1組とし、各帯域の最大振幅をデシベルに換算します。振幅1を0&nbsp;dBとして、−85&nbsp;dBから−15&nbsp;dBの範囲を64段階の色で表します。</dd>
+<dt>類似度に使う2つの分布</dt>
+<dd>音域は、グラフの3区分より細かい25帯域で比べます。62.5&nbsp;Hz未満を1帯域とし、そこから16&nbsp;kHzまでを1/3オクターブずつに分けて、各帯域のエネルギーの割合を求めます。</dd>
+<dd>音の強さは25ミリ秒ごとの振幅の実効値（RMS）から求めます。各録音で最も強い区間を0&nbsp;dBとし、−55&nbsp;dBから0&nbsp;dBまでを5&nbsp;dB刻みで分けます。−55&nbsp;dB未満も含めた12段階で、各段階の区間数が全体に占める割合を求めます。</dd>
+<dt>重なりの計算</dt>
+<dd>各区分でAとBの割合を比べ、小さいほうの値を合計します。たとえば、ある帯域がAで30%、Bで20%なら、重なるのは20%です。音域と強弱の点数をそれぞれ四捨五入し、平均も四捨五入して整数で表示します。</dd>
+</dl>
+</details>
+<h3>録音ごとの出典と利用条件</h3>
+<p>「録音情報と出典」から、原題や録音者、元の録音、利用条件を確認できます。「聴き比べ」では「Bの正体を見る」を押すと、AとBの出典が表示されます。</p>
+<p>録音ごとに <a href="https://creativecommons.org/publicdomain/zero/1.0/">CC0</a>、<a href="https://creativecommons.org/licenses/by/3.0/">CC BY 3.0</a>、<a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a> のいずれかが適用されます。</p>
+<p>音の名前や分類は、録音者の説明やタグをもとにした目安です。聴き比べやすいように音量を調整し、必要に応じて切り出し、フェード処理、形式の変換、圧縮を行いました。</p>
+<h3>使用した音源</h3>
+<p>「音を探す」では、Freesound、Wikimedia Commons、FSD50Kの録音を使っています。産業音の一部は、<a href="https://www.soundsofchanges.eu/">Sounds of Changes</a> で公開されている Work With Sounds の録音です。</p>
+<p>「聴き比べ」では、最初の組み合わせにESC-10の録音を使い、シャッフルで入れ替える音は「音を探す」から選びます。</p>
+<ul>
+<li><a href="https://zenodo.org/records/4060432">FSD50K v1.0</a>（<a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>）<br>E. Fonseca, X. Favory, J. Pons, F. Font &amp; X. Serra</li>
+<li><a href="https://github.com/karolpiczak/ESC-50/blob/master/LICENSE">ESC-10の出典一覧</a>（<a href="https://creativecommons.org/licenses/by/3.0/">CC BY 3.0</a>）<br>Karol J. Piczak</li>
+</ul>
+<h3>このブラウザに保存する情報</h3>
+<p id="storeHint">お気に入りと再生履歴のほか、配色と「履歴を残す」の設定を保存します。</p>
+<p>「音を探す」で最後まで聴いた録音は、新しい順に30件まで履歴に残ります。「似た音を探す」で再生したBは、最後まで聴いて正体を確認したときだけ履歴に残ります。</p>
+<p>「再生履歴」で「履歴を残す」をオフにすると、以後の再生は記録されません。「履歴を消去」を押しても、お気に入りは残ります。</p>
+<h3>「聴き比べ」の再開</h3>
+<p>同じタブで「聴き比べ」に戻ると、最後に開いた組から再開できます。組み合わせと「Bだけシャッフル」の直近の候補は、このタブを開いている間だけ保存します。「聴き比べ」ページでの再生は履歴に残りません。</p>
+</details></footer></div>
+</main><dialog id="listen" aria-labelledby="similarTitle"><div class="row dialogHead"><h2 id="similarTitle">似た音を聴き比べる</h2><button id="close" aria-label="閉じる" data-icon="close"></button></div>
+<details class="method"><summary>候補の選び方<span id="currentMethod">音の特徴</span></summary><p class="muted">選んだ音（A）とは種類も録音者も異なる音を3件選びます。候補を切り替えると、聴き比べる音（B）が変わります。</p><div id="models" role="group" aria-label="検索方法"><button id="acoustic" aria-pressed="true">音の特徴</button><button id="learned" aria-pressed="false">YAMNet</button><button id="hybrid" aria-pressed="false">組み合わせ</button><button id="discover" aria-pressed="false">意外な音</button></div><div id="description" role="status">音色や音量の変化が似ている録音を探します。</div></details><div id="opts" role="group" aria-label="Bの候補"></div>
+<div id="ab"><button id="pa"></button><button id="pb" aria-live="polite"></button></div>
+<div class="pairActions"><button id="reveal" class="dark">Bの正体を見る</button><button id="jump" class="dark" hidden>Bに似た音を探す</button></div><progress id="playbar" aria-label="再生位置" value="0" max="1"></progress>
+<div class="answer"><div id="detailmsg" role="status" class="muted"></div><button id="keepB" hidden></button></div><div id="comparison" role="region" aria-label="音の比較"></div><details id="pairSources" hidden><summary>録音情報と出典</summary><div id="creditB"></div></details></dialog><script src="catalog.js"></script><script src="compare.js"></script><script src="sounds.js"></script></body></html>

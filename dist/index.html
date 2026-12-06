@@ -1,0 +1,27 @@
+<!doctype html><html lang="ja"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Nitaoto · 身近な音を聴き比べよう</title><link rel="stylesheet" href="common.css"><link rel="stylesheet" href="home.css">
+</head><body data-page="0"><header class="bar"></header>
+<script src="ui.js"></script><script src="shelf.js"></script><main tabindex="-1" id="main"><div class="hero">
+<svg class="scene" viewBox="0 0 660 380" preserveAspectRatio="xMaxYMax slice" aria-hidden="true">
+<defs>
+<linearGradient id="sky" x2="0" y2="1"><stop stop-color="#103f3e"/><stop offset=".74" stop-color="#3b8376"/><stop offset="1" stop-color="#6cb09a"/></linearGradient>
+<linearGradient id="fade"><stop stop-color="#103f3e"/><stop offset=".42" stop-color="#103f3e" stop-opacity="0"/></linearGradient>
+<linearGradient id="sun" x2="0" y2="1"><stop stop-color="#fff0c4"/><stop offset="1" stop-color="#ffa078"/></linearGradient>
+</defs>
+<path fill="url(#sky)" d="M0 0H660V380H0Z"/>
+<circle cx="449" cy="177" r="111" fill="url(#sun)"/>
+<g fill="none" stroke="#9ce2c3" opacity=".42"><circle cx="449" cy="177" r="129"/><circle cx="449" cy="177" r="151"/><circle cx="449" cy="177" r="175"/></g>
+<path fill="#67a992" d="M0 280Q93 196 177 229T321 184T469 213T660 135V380H0Z"/>
+<path fill="#428772" d="M0 243Q111 174 211 221T423 241T553 208T660 185V380H0Z"/>
+<path fill="#215e55" d="M0 246Q131 156 273 236T525 256T660 216V380H0Z"/>
+<path fill="#123f3e" d="M0 275Q171 213 298 283T574 290L660 265V380H0Z"/>
+<defs><path id="pine" d="M0 0-6 16-3 15-10 27-6 26-14 39-8 37-16 52H-2V60H2V52H16L8 37 14 39 6 26 10 27 3 15 6 16Z"/></defs>
+<g fill="#164d45"><use href="#pine" transform="translate(580 252) scale(0.65)"/><use href="#pine" transform="translate(603 228) scale(1.1)"/><use href="#pine" transform="translate(626 225) scale(0.95)"/><use href="#pine" transform="translate(658 180) scale(1.65)"/><use href="#pine" transform="translate(571 260) scale(0.5)"/><use href="#pine" transform="translate(645 195) scale(1.45)"/><use href="#pine" transform="translate(594 244) scale(0.8)"/><use href="#pine" transform="translate(613 255) scale(0.6)"/><use href="#pine" transform="translate(552 268) scale(0.4)"/><use href="#pine" transform="translate(341 257) scale(0.48)"/><use href="#pine" transform="translate(326 245) scale(0.6)"/><use href="#pine" transform="translate(305 233) scale(0.7)"/><use href="#pine" transform="translate(291 236) scale(0.45)"/></g><g id="grooves" fill="none" stroke-width="1.25"></g>
+<path fill="url(#fade)" d="M0 0H660V380H0Z"/>
+<g fill="none" stroke="#143f3d" stroke-width="2.8" stroke-linecap="round"><path d="M416 141q9 -1 14 7q4 -8 14 -9M466 116q6 0 10 5q4 -6 11 -6M474 165q6 0 10 5q4 -6 11 -6"/></g></svg>
+<div><div class="eyebrow">音の聴き比べ</div><h1>このふたつ、似てる？</h1><p>片方の音の正体を当ててみよう。<br>波形や音域も見比べられます。</p><a href="listen.html" id="resume" data-icon="play"><span>聴き比べを始める</span></a><a class="browse" href="sounds.html" data-icon="search">音を探す</a></div></div>
+
+<div class="quick"><a href="sounds.html#saved" data-icon="star">お気に入り <span id="savedCount"></span></a><a href="sounds.html#recent" data-icon="history">再生履歴 <span id="recentCount"></span></a><a class="added" href="sounds.html#added" data-icon="audio">新着 <span>954</span></a></div>
+</main>
+<script src="home.js"></script></body></html>
