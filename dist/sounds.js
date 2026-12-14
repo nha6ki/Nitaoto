@@ -133,7 +133,7 @@ function clearFilters(){
 $('reset').onclick=()=>{clearFilters();filter()};
 $('recover').onclick=()=>document.querySelector('[data-view=all]').click();
 const familyOrder=new Map([...new Set(rows.map(r=>r.family))].map((f,i)=>[f,i]));
-const catalogOrder=[...rows].sort((a,b)=>familyOrder.get(a.family)-familyOrder.get(b.family)||a.label_id.localeCompare(b.label_id)||Number(!a.matches.length)-Number(!b.matches.length));
+const catalogOrder=[...rows].sort((a,b)=>familyOrder.get(a.family)-familyOrder.get(b.family)||a.label_id.localeCompare(b.label_id)||Number(!soundSearch.available(a.clip_id))-Number(!soundSearch.available(b.clip_id)));
 const byType=new Map();
 for(const r of catalogOrder){
  if(!byType.has(r.label_id))byType.set(r.label_id,[]);
@@ -239,7 +239,7 @@ function select(r){const changed=cur!==r;if(changed){player.pause();$('failed').
  if(changed && player.hasAttribute('src') && location.hash.startsWith('#clip-')&&location.hash!=='#clip-'+r.clip_id){
   history.replaceState(null,'',location.pathname+'#clip-'+r.clip_id)
  }
- player.src=r.src;drawWave(r);progressAudio()}$('explore').hidden=!r.matches.length;$('blocked').hidden=!!r.matches.length;$('blocked').textContent=r.qa!=='check'?'この録音は試聴のみです。似た音を探すには、別の録音を選んでください。':'話し声や音楽が含まれる可能性があるため、この録音は試聴のみです。';$('lic').href=r.license_url;$('lic').textContent=r.license;$('recordArt').innerHTML=soundArt(r.label_id);$('name').textContent=r.ja;$('tag').textContent=r.family;$('eng').textContent=(section==='all'&&groups.get(r.label_id)?.length>1?'':takeName(r))+r.en;$('source').textContent='録音者　'+r.creator+'　原題　'+r.title;$('link').href=r.source_url;$('link').textContent=(r.source_url.includes('soundsofchanges.eu/')?'Sounds of Changes':r.clip_id.startsWith('wm')?'Wikimedia Commons':'Freesound')+' で元の録音を見る';$('metrics').textContent='分類ID '+r.label_id+'　録音ID '+r.clip_id+'　長さ '+r.seconds+'秒　ラウドネス '+r.lufs+' LUFS　トゥルーピーク '+r.dbtp+' dBTP'}else{player.removeAttribute('src');player.load()}refreshTakes();update();
+ player.src=r.src;drawWave(r);progressAudio()}$('explore').hidden=!soundSearch.available(r.clip_id);$('blocked').hidden=!!soundSearch.available(r.clip_id);$('blocked').textContent=r.qa!=='check'?'この録音は試聴のみです。似た音を探すには、別の録音を選んでください。':'話し声や音楽が含まれる可能性があるため、この録音は試聴のみです。';$('lic').href=r.license_url;$('lic').textContent=r.license;$('recordArt').innerHTML=soundArt(r.label_id);$('name').textContent=r.ja;$('tag').textContent=r.family;$('eng').textContent=(section==='all'&&groups.get(r.label_id)?.length>1?'':takeName(r))+r.en;$('source').textContent='録音者　'+r.creator+'　原題　'+r.title;$('link').href=r.source_url;$('link').textContent=(r.source_url.includes('soundsofchanges.eu/')?'Sounds of Changes':r.clip_id.startsWith('wm')?'Wikimedia Commons':'Freesound')+' で元の録音を見る';$('metrics').textContent='分類ID '+r.label_id+'　録音ID '+r.clip_id+'　長さ '+r.seconds+'秒　ラウドネス '+r.lufs+' LUFS　トゥルーピーク '+r.dbtp+' dBTP'}else{player.removeAttribute('src');player.load()}refreshTakes();update();
  const x=$('items').querySelector('[aria-pressed=true]');if(x){const list=$('items'),d=x.getBoundingClientRect().top-list.getBoundingClientRect().top;if(d<0)list.scrollTop+=d;else if(d+x.offsetHeight>list.clientHeight)list.scrollTop+=d+x.offsetHeight-list.clientHeight}
 }
 
@@ -270,18 +270,11 @@ function paint(){
  $('creditB').replaceChildren()
  if(openB){for(const [i,r] of [origin,dest].entries()){let p=document.createElement('p');p.className='muted';p.textContent='AB'[i]+'　'+r.title+' · '+r.creator+'　';for(const [txt,url] of [['元の録音',r.source_url],[r.license,r.license_url]]){const a=document.createElement('a');a.href=url;a.textContent=txt+' ';a.target='_blank';a.rel='noopener';p.append(a)}$('creditB').append(p)}}
 }
-let method='matches';
-function matchesOf(r){return r[method]}
-for(const [button,field] of [['acoustic','matches'],['learned','learned'],['hybrid','hybrid'],['discover','discover']]){
- $(button).onclick=()=>{if(method===field)return;method=field;$('currentMethod').textContent=$(button).textContent;
- $('discover').setAttribute('aria-pressed',String(field==='discover'));
- $('hybrid').setAttribute('aria-pressed',String(field==='hybrid'));
- $('description').textContent={matches:'音色や音量の変化が似ている録音を探します。',learned:'音を分類するAIモデル「YAMNet」が捉えた特徴を比べます。',discover:'「組み合わせ」の上位8件から、Aや他の候補と分類が異なる音を優先して選びます。',hybrid:'音色や音量の変化、YAMNetが捉えた特徴、音の強弱や繰り返しを合わせて比べます。'}[field];
- $('acoustic').setAttribute('aria-pressed',String(field==='matches'));
- $('learned').setAttribute('aria-pressed',String(field==='learned'));
- seen=[false,false];pick(0)}
+function matchesOf(r){
+ return soundSearch.candidates(r.clip_id,$('noise').checked).slice(0,5).map(hit=>hit.id)
 }
-function pick(n){halt();idx=n;dest=index.get(matchesOf(origin)[n]);comparison.pair(origin.clip_id,dest.clip_id);openB=false;seen[1]=false;$('opts').replaceChildren();matchesOf(origin).forEach((_,i)=>{let b=document.createElement('button');b.textContent='候補 '+(i+1);b.setAttribute('aria-pressed',String(i===idx));b.onclick=()=>{if(i!==idx){pick(i);$('opts').children[i].focus({preventScroll:true})}};$('opts').append(b)});paint()}
+$('noise').onchange=()=>{seen=[false,false];pick(0)};
+function pick(n){halt();idx=n;dest=index.get(matchesOf(origin)[n]);comparison.pair(origin.clip_id,dest.clip_id,$('noise').checked);openB=false;seen[1]=false;$('opts').replaceChildren();matchesOf(origin).forEach((_,i)=>{let b=document.createElement('button');b.textContent=String(i+1);b.setAttribute('aria-label','候補 '+(i+1));b.setAttribute('aria-pressed',String(i===idx));b.onclick=()=>{if(i!==idx){pick(i);$('opts').children[i].focus({preventScroll:true})}};$('opts').append(b)});paint()}
 function explore(r){player.pause();seen=[false,false];origin=r;pick(0);if(!modal.open)modal.showModal();else $('opts').firstElementChild.focus({preventScroll:true});modal.scrollTop=0}
 
 $('keepB').onclick=()=>{if(openB){shelf.toggle(dest.clip_id);paint()}};

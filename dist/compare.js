@@ -10,13 +10,13 @@ const comparison=(()=>{
  panel.className='vScore';
  panel.innerHTML='<span>音の類似度</span><span class="vScale" aria-hidden="true"><i></i></span><span class="vTotal" aria-live="polite"></span>';
  root.prepend(panel);
- // Shared by the score display and the fixed-A shuffle.
- function similarity(left,right){
-   const overlap=(a,b)=>Math.round(a.reduce((sum,n,j)=>sum+Math.min(n,b[j]),0)/100);
-   return Math.round((overlap(left[0],right[0])+overlap(left[1],right[1]))/2)
- }
- function scorePair(){
-   const total=similarity(records[0].slice(4),records[1].slice(4));
+ const explanation=document.createElement('p');
+ explanation.className='vNote';
+ panel.after(explanation);
+ function scorePair(a,b,noise){
+   const {score:total,message}=soundSearch.describe(a,b,noise);
+   explanation.textContent=message;
+   explanation.hidden=!message;
    panel.querySelector('.vTotal').textContent=total+' / 100';
    panel.querySelector('.vScale i').style.width=total+'%';
  }
@@ -115,10 +115,10 @@ const comparison=(()=>{
      return t[id]
    })
  }
- async function pair(a,b){
+ async function pair(a,b,noise=true){
    const token=++request;
    watch(null,-1);probe=null;records=[];
-   for(const el of [panel,choices,body,help])el.hidden=true;
+   for(const el of [panel,choices,body,help,explanation])el.hidden=true;
    loading.hidden=false;
    loading.textContent='グラフを読み込んでいます…';
    try{
@@ -126,13 +126,13 @@ const comparison=(()=>{
      if(token!==request)return;
      records=next;loading.hidden=true;
      for(const el of [panel,choices,body,help])el.hidden=false;
-     scorePair();render();cursor()
+     scorePair(a,b,noise);render();cursor()
    }catch(err){
      if(token!==request)return;
      loading.textContent='グラフを読み込めませんでした。';
      const retry=document.createElement('button');retry.textContent='再読み込み';
-     retry.onclick=()=>pair(a,b);loading.append(retry)
+     retry.onclick=()=>pair(a,b,noise);loading.append(retry)
    }
  }
- return {pair,watch,similarity}
+ return {pair,watch}
 })();

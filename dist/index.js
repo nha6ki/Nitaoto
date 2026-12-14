@@ -1,4 +1,4 @@
-const {initial,pool,edges}=pairData;
+const {initial,pool}=pairData;
 const by=id=>document.getElementById(id),box=by('sounds');
 let clips=initial.slice();
 const recentB=new Map();
@@ -9,16 +9,11 @@ function rememberPrevious(){
  if(previousPairs.length>30)previousPairs.shift();
  by('prev').disabled=false
 }
-const candidates=Object.values(pool);
+const edgesForShuffle=Object.keys(pool).flatMap(id=>
+ soundSearch.candidates(id).slice(0,5).map(hit=>[id,hit.id]));
 function chooseSimilar(a,current,history,occupied){
- // Use the highest-scoring recording of each type so numerous takes do not bias the draw.
- const best=new Map();
- for(const b of candidates){
-  if(a.group===b.group||a.label===b.label||occupied.has(b.label)||a.author.trim().toLowerCase()===b.author.trim().toLowerCase())continue;
-  const score=comparison.similarity(a.profile,b.profile);
-  if(!best.has(b.label)||score>best.get(b.label).score)best.set(b.label,{b,score})
- }
- const top=[...best.values()].sort((l,r)=>r.score-l.score).slice(0,16);
+ const top=soundSearch.candidates(a.id).map(({id,score})=>({b:pool[id],score}))
+  .filter(({b})=>!occupied.has(b.label)).slice(0,16);
  const choices=top.filter(({b})=>b.label!==current.label&&!history.includes(b.label));
  if(!choices.length)return null;
  // Weighted sampling favours closer sounds and keeps tied scores equally likely.
@@ -32,7 +27,7 @@ function chooseSimilar(a,current,history,occupied){
 }
 
 function shufflePairs(previous) {
- const used=new Set(previous.map(s=>s.label)),chosen=[],order=edges.slice();
+ const used=new Set(previous.map(s=>s.label)),chosen=[],order=edgesForShuffle.slice();
  for(let end=order.length;end>0 && chosen.length<initial.length;){
   const at=Math.floor(Math.random()*end);
   const [a,b]=order[at].map(id=>pool[id]);
@@ -149,7 +144,13 @@ function resumePairs(){
   if(!v||!Number.isInteger(v.index)||v.index<0||v.index>=count)return 0;
   if(v.ids!==null){
    if(!Array.isArray(v.ids)||v.ids.length!==initial.length||!v.ids.every(id=>id===null||(typeof id==='string'&&Object.hasOwn(pool,id))))return 0;
-   clips=v.ids.map((id,i)=>id===null?initial[i]:pool[id])
+   const restored=v.ids.map((id,i)=>id===null?initial[i]:pool[id]);
+   for(let i=0;i<restored.length;i+=2){
+    const a=restored[i], b=restored[i+1];
+    if(a===initial[i]&&b===initial[i+1])continue;
+    if(!soundSearch.candidates(a.id).some(hit=>hit.id===b.id))return 0
+   }
+   clips=restored
   }
   if(Array.isArray(v.recent))for(const entry of v.recent){
    if(Array.isArray(entry)&&clips.some(s=>s.id===entry[0])&&Array.isArray(entry[1]))recentB.set(entry[0],entry[1].slice(0,10))

@@ -1,7 +1,7 @@
 <!doctype html><html lang="ja"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>音を探す · Nitaoto</title><link rel="stylesheet" href="common.css"><link rel="stylesheet" href="sounds.css">
-<link rel="stylesheet" href="compare.css"></head><body data-page="2"><header class="bar"></header>
+<title>音を探す · Nitaoto</title><link rel="stylesheet" href="common.css"><link rel="stylesheet" href="sounds.css?v=yam1">
+<link rel="stylesheet" href="compare.css?v=yam1"></head><body data-page="2"><header class="bar"></header>
 <script src="sound-art.js"></script><script src="ui.js"></script><script src="shelf.js"></script><main tabindex="-1" id="main">
 <div id="catalog">
 <div class="between pageTitle"><h1>音を探す</h1><span id="summary"></span></div>
@@ -27,8 +27,8 @@
 <details>
 <summary>音の分析方法・出典・保存内容</summary>
 <h3>音の類似度</h3>
-<p>AとBで、音のエネルギーがどの音域に集中しているか、強い音や弱い音が全体の何割を占めるかを比べます。分布の重なりをそれぞれ100点満点で表し、2つの点数の平均を表示します。</p>
-<p>音が鳴る順番やタイミングは直接比べません。リズムが違っても、音域や強弱の分布が似ていれば高い点数になることがあります。</p>
+<p>音の特徴を捉えるモデル「YAMNet」で、AとBがどれくらい似ているかを100点満点で示します。点数は音の近さの目安です。90点でも、同じ音である確率が90%という意味ではありません。</p>
+<p>Aの中で音がはっきり聞こえる区間を自動で選び、Bと比べます。区間を選んだ場合は点数の下に表示します。再生とグラフでは録音全体を確認できます。</p>
 <h3>グラフの見方</h3>
 <dl class="chartGuide">
 <dt>波形</dt>
@@ -46,11 +46,12 @@
 <dd>32ミリ秒（1,024サンプル）の区間を12.5ミリ秒ずつずらし、ハン窓をかけて短時間フーリエ変換（STFT）を行います。各周波数の振幅を2乗し、録音全体で足し合わせて音域ごとのエネルギーを求めます。</dd>
 <dt>スペクトログラムの色</dt>
 <dd>62.5&nbsp;Hzから16&nbsp;kHzまでを対数目盛りで48帯域に分けます。隣り合う2区間を1組とし、各帯域の最大振幅をデシベルに換算します。振幅1を0&nbsp;dBとして、−85&nbsp;dBから−15&nbsp;dBの範囲を64段階の色で表します。</dd>
-<dt>類似度に使う2つの分布</dt>
-<dd>音域は、グラフの3区分より細かい25帯域で比べます。62.5&nbsp;Hz未満を1帯域とし、そこから16&nbsp;kHzまでを1/3オクターブずつに分けて、各帯域のエネルギーの割合を求めます。</dd>
-<dd>音の強さは25ミリ秒ごとの振幅の実効値（RMS）から求めます。各録音で最も強い区間を0&nbsp;dBとし、−55&nbsp;dBから0&nbsp;dBまでを5&nbsp;dB刻みで分けます。−55&nbsp;dB未満も含めた12段階で、各段階の区間数が全体に占める割合を求めます。</dd>
-<dt>重なりの計算</dt>
-<dd>各区分でAとBの割合を比べ、小さいほうの値を合計します。たとえば、ある帯域がAで30%、Bで20%なら、重なるのは20%です。音域と強弱の点数をそれぞれ四捨五入し、平均も四捨五入して整数で表示します。</dd>
+<dt>比較する区間</dt>
+<dd>Aを25ミリ秒ずつ調べ、静かな時間が0.8秒以上続くところで音を区切ります。背景を上回るエネルギーの合計が最大のまとまりを選びます。録音が短い場合や強弱の差が小さい場合は全体を使います。</dd>
+<dt>音の特徴と点数</dt>
+<dd>音声を16&nbsp;kHzに変換し、YAMNetで抽出した1,024個の特徴を時間方向に平均します。AとBの特徴ベクトルのコサイン類似度を100倍し、四捨五入します。グラフの音域の割合は採点に使いません。</dd>
+<dt>雑音への対応</dt>
+<dd>通常はBの原音と、ピンク雑音を加えたBの両方をAと比べ、高い方の類似度を使います。AとBを入れ替えると、区間や点数が変わる場合があります。「似た音を探す」で雑音対策をオフにすると、Bの原音だけと比べます。</dd>
 </dl>
 </details>
 <h3>録音ごとの出典と利用条件</h3>
@@ -72,7 +73,10 @@
 <p>同じタブで「聴き比べ」に戻ると、最後に開いた組から再開できます。組み合わせと「Bだけシャッフル」の直近の候補は、このタブを開いている間だけ保存します。「聴き比べ」ページでの再生は履歴に残りません。</p>
 </details></footer></div>
 </main><dialog id="listen" aria-labelledby="similarTitle"><div class="row dialogHead"><h2 id="similarTitle">似た音を聴き比べる</h2><button id="close" aria-label="閉じる" data-icon="close"></button></div>
-<details class="method"><summary>候補の選び方<span id="currentMethod">音の特徴</span></summary><p class="muted">選んだ音（A）とは種類も録音者も異なる音を3件選びます。候補を切り替えると、聴き比べる音（B）が変わります。</p><div id="models" role="group" aria-label="検索方法"><button id="acoustic" aria-pressed="true">音の特徴</button><button id="learned" aria-pressed="false">YAMNet</button><button id="hybrid" aria-pressed="false">組み合わせ</button><button id="discover" aria-pressed="false">意外な音</button></div><div id="description" role="status">音色や音量の変化が似ている録音を探します。</div></details><div id="opts" role="group" aria-label="Bの候補"></div>
+<details class="method"><summary>候補の選び方<span id="currentMethod">YAMNet</span></summary>
+<p class="muted">Aとは種類も録音者も異なる音から、特徴が近い順に5種類を選びます。同じ種類の録音が複数あるときは、最も近いものを表示します。</p>
+<label class="noiseOption"><input type="checkbox" id="noise" checked>周囲の雑音を考慮する</label>
+</details><div id="opts" role="group" aria-label="Bの候補"></div>
 <div id="ab"><button id="pa"></button><button id="pb" aria-live="polite"></button></div>
 <div class="pairActions"><button id="reveal" class="dark">Bの正体を見る</button><button id="jump" class="dark" hidden>Bに似た音を探す</button></div><progress id="playbar" aria-label="再生位置" value="0" max="1"></progress>
-<div class="answer"><div id="detailmsg" role="status" class="muted"></div><button id="keepB" hidden></button></div><div id="comparison" role="region" aria-label="音の比較"></div><details id="pairSources" hidden><summary>録音情報と出典</summary><div id="creditB"></div></details></dialog><script src="catalog.js"></script><script src="compare.js"></script><script src="sounds.js"></script></body></html>
+<div class="answer"><div id="detailmsg" role="status" class="muted"></div><button id="keepB" hidden></button></div><div id="comparison" role="region" aria-label="音の比較"></div><details id="pairSources" hidden><summary>録音情報と出典</summary><div id="creditB"></div></details></dialog><script src="catalog.js"></script><script src="yam-index.js"></script><script src="search.js"></script><script src="compare.js?v=yam1"></script><script src="sounds.js?v=yam1"></script></body></html>
