@@ -35,7 +35,7 @@ Home normally compares audio features extracted by YAMNet. The catalog also uses
 
 If the model is unavailable, Home uses the frequency and loudness comparison instead. Neither score tells you how likely the sounds are to share a source.
 
-[Compare nine search methods](https://nha6ki.github.io/projects/nitaoto/evaluation/) · [Technical notes in Japanese](TECHNICAL.md) · [Evaluation methods and Python code in Japanese](EVALUATION.md) · [Results (CSV)](evaluation.csv)
+[Compare nine search methods](https://nha6ki.github.io/projects/nitaoto/evaluation/) · [Technical notes](TECHNICAL.md) · [Evaluation methods and Python code](EVALUATION.md) · [Results (CSV)](evaluation.csv)
 
 ## Privacy and offline use
 
@@ -67,7 +67,7 @@ Please report problems in [Issues](https://github.com/nha6ki/Nitaoto/issues). In
 
 ## 日本語
 
-**[Web版を開く](https://nha6ki.github.io/Nitaoto/)** · [Android版を入手](https://github.com/nha6ki/Nitaoto-Android#日本語) · [技術資料](TECHNICAL.md) · [検索方式の比較実験](EVALUATION.md) · [English](#nitaoto)
+**[Web版を開く](https://nha6ki.github.io/Nitaoto/)** · [Android版を入手](https://github.com/nha6ki/Nitaoto-Android#日本語) · [技術資料](TECHNICAL.md#日本語) · [検索方式の比較実験](EVALUATION.md#日本語) · [English](#nitaoto)
 
 身近な音を最長5秒録音すると、**1,530種類・2,594件**の収録音から、似ている音を最大5種類、各1件ずつ提案します。Web版は初回に日本語で開きます。画面上部の「English」または「日本語」で表示言語を切り替えられます。
 
