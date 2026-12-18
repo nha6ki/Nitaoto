@@ -2,7 +2,7 @@
 
 [English](README.md) · **日本語**
 
-**[Web版を開く](https://nha6ki.github.io/Nitaoto/)** · [Android版を入手](https://github.com/nha6ki/Nitaoto-Android/blob/main/README.ja.md) · [技術資料](TECHNICAL.md#日本語) · [検索方式の比較実験](EVALUATION.md#日本語)
+**[Web版を開く](https://nha6ki.github.io/Nitaoto/)** · [Android版を入手](https://github.com/nha6ki/Nitaoto-Android/blob/main/README.ja.md) · [技術資料](TECHNICAL.ja.md) · [検索方式の比較実験](EVALUATION.ja.md)
 
 身近な音を最長5秒録音すると、**1,530種類・2,594件**の収録音から、似ている音を最大5種類、各1件ずつ提案します。Web版は初回に日本語で開きます。画面上部の「English」または「日本語」で表示言語を切り替えられます。
 
