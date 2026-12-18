@@ -1,7 +1,15 @@
 #home{max-width:920px;margin:auto}
 .hero{background:#103f3e;color:#fff;border-radius:30px;text-align:center;padding:clamp(26px,3.2vw,46px) 24px}
 .hero h1{font-size:clamp(1.6rem,3.5vw,2.7rem);letter-spacing:-.04em}
-.hero p{margin-top:10px;font-size:1.08rem;text-wrap:pretty;font-variant-numeric:tabular-nums}
+.hero p{margin-top:10px;font-size:1.08rem;text-wrap:balance;font-variant-numeric:tabular-nums}
+#elapsed{margin:-9px auto 18px;max-width:420px;background:#ffffff30;height:5px;accent-color:#ffc599}
+#elapsed::-webkit-progress-bar{background:transparent}
+#elapsed::-webkit-progress-value{background:#ffc599}
+#elapsed::-moz-progress-bar{background:#ffc599}
+.hero #record.live:disabled{background:#d2bba9;color:#23403b}
+.hero:has(#cancel:not([hidden]))~.android{display:none}
+#lifetime{border-top:1px solid var(--line);padding-top:14px;margin-top:20px}
+#score{scroll-margin-top:12px}
 #bars{display:block;width:min(100%,530px);margin:24px auto 28px}
 .hero button{border:0;border-radius:40px;min-height:58px;width:min(100%,420px);font-size:1.15rem;color:#103f3e;background:#a6ebd4}
 .hero button:enabled:hover{filter:brightness(1.08)}
@@ -28,7 +36,8 @@
 #discard,#switch{background:none;color:var(--brand);border:none;padding:4px 6px;flex:none}
 #discard:hover,#switch:hover{text-decoration:underline}
 #interval,.note,#message,#playError{border-radius:15px;padding:12px 14px;background:var(--tint);font-size:.94rem;margin-bottom:14px}
-#interval{padding-block:5px;background:var(--selected)}
+#interval{padding-block:8px;background:var(--selected)}
+#interval #switch{background:var(--panel);padding:6px 13px;border-radius:24px}
 #interval span{white-space:pre-line;font-variant-numeric:tabular-nums}
 #message,#playError{background:#ffe0c9;color:#742d09;margin-top:12px}
 .columns{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.08fr);gap:32px}
@@ -51,7 +60,8 @@
 #ranking button{display:grid;grid-template-columns:24px 1fr auto;text-align:left;background:var(--tint);border:1px solid transparent;min-height:48px;border-radius:12px}
 #ranking button:hover{border-color:var(--brand)}
 #ranking button[aria-pressed=true]{background:var(--brand);color:var(--on)}
-#ranking span{font-weight:500}
+#ranking span{font-weight:500;font-variant-numeric:tabular-nums}
+#ranking strong{overflow-wrap:anywhere}
 #noiseOption{min-height:44px;display:flex;align-items:center;gap:8px;cursor:pointer}
 #noise{width:19px;height:19px;margin:0}
 #graphs #comparison{margin-top:0}

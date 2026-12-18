@@ -6,12 +6,15 @@
 <div id="catalog">
 <div class="between pageTitle"><h1>音の一覧</h1><span id="summary"></span></div>
 <div class="shelves" role="group" aria-label="録音の表示範囲"><button data-view="all">すべて</button><button data-view="saved">お気に入り <span id="savedCount"></span></button><button data-view="recent">探索履歴 <span id="recentCount"></span></button></div>
-<div id="historyTools" class="row" hidden><label><input type="checkbox" id="logging"> 履歴を残す</label><button id="forget">履歴を消去</button><small>「音の一覧」とホームの録音検索で最後まで聴いた収録音を、新しい順に30件まで表示します。</small></div>
+<div id="historyTools" class="row" hidden><label><input type="checkbox" id="logging"> 履歴を残す</label><button id="forget">履歴を消去</button><small>一覧や録音検索で最後まで聴いた収録音を、新しい順に30件まで表示します。</small></div>
 <div class="tools"><div class="searchbox" data-icon="search"><input type="search" id="query" disabled placeholder="音の名前・分類・録音者・ID" aria-label="音を検索"></div><button id="filters" disabled aria-label="絞り込み" data-icon="tune" aria-expanded="false" aria-controls="filterBox"><span>絞り込み</span></button></div>
 <div id="filterBox" hidden><span class="select"><select id="family" aria-label="音の分類"><option value="">すべての分類</option></select></span><label><input type="checkbox" id="new"> 新着の録音のみ</label><button id="reset">検索条件をクリア</button></div>
+<div id="mobileResults" hidden>
+ <span id="matches"></span><button id="toList" aria-controls="items" data-icon="down">一覧へ</button>
+</div>
 <div id="catalogLoading" class="muted" role="status">録音の一覧を読み込んでいます…</div><div class="grid" hidden><section class="panel"><div class="between listtop"><b id="count" role="status"></b><small id="listHint">録音を選んでください</small></div><div id="items" role="group" aria-label="録音一覧"></div>
 <div id="pagebar" hidden><button id="pageBack" aria-label="前のページ">前へ</button><small id="pageNum" aria-live="polite"></small><button id="pageForward" aria-label="次のページ">次へ</button></div></section>
-<article><div id="empty" hidden><p id="emptyMsg"></p><button id="recover">すべての音を見る</button></div>
+<article><div id="empty" hidden><p id="emptyMsg" role="status"></p><button id="recover">すべての音を見る</button></div>
 <div id="detail">
 <div class="between"><span id="tag"></span><button id="favorite"></button></div>
 <div class="recordingTitle"><i id="recordArt" aria-hidden="true"></i><div><h2 id="name"></h2><div id="eng" class="muted"></div></div></div>
@@ -27,12 +30,12 @@
 <details>
 <summary>音の分析方法・出典・保存内容</summary>
 <h3>ホームで録音して探す</h3>
-<p>マイクの使用を許可すると、最長5秒間録音します。音がはっきり聞こえる区間を自動で選んだ場合は、「全体で探す」で録音全体を比較できます。</p>
+<p>録音は0.5秒から5秒まで。5秒たつと自動で停止します。音がはっきり聞こえる区間が選ばれたときは、「全体で探す」で録音全体を使えます。</p>
 <p>YAMNetで録音の特徴を取り出し、収録音とのコサイン類似度を100倍して四捨五入します。同じ種類からは最も近い録音だけを残し、上位5種類を表示します。「周囲の雑音を考慮する」をオンにすると、収録音にピンクノイズを加えた場合も比較し、高い方の類似度を使います。</p>
 <p>モデルを利用できないときは、下記の「聴き比べ」と同じ音域と強弱の点数で検索します。</p>
 <h3>音の一覧と聴き比べ</h3>
 <p>「似た音を探す」では、音の特徴を捉えるモデル「YAMNet」を使い、Aに近い音を3種類選びます。Aと同じ種類の音や、録音者名が同じ音は除きます。</p>
-<p>聴き比べの点数は、音域と強弱がどれくらい似ているかを100点満点で表します。検索とは別の方法で計算するため、候補の順番と点数の順番は一致しないことがあります。</p>
+<p>聴き比べの点数は、音域と強弱がどれくらい似ているかを100点満点で表します。候補を選ぶ方法とは異なるため、点数の高い順に並ぶとは限りません。</p>
 <p>「Bだけシャッフル」では、Aを固定し、音域と強弱が近い上位8種類からBを選び直します。</p>
 <h3>グラフの見方</h3>
 <dl class="chartGuide">
@@ -79,7 +82,7 @@
 </details></footer></div>
 </main><dialog id="listen" aria-labelledby="similarTitle"><div class="row dialogHead"><h2 id="similarTitle">似た音を聴き比べる</h2><button id="close" aria-label="閉じる" data-icon="close"></button></div>
 <details class="method"><summary>候補の選び方<span id="currentMethod">YAMNet</span></summary>
-<p class="muted">YAMNetで音の特徴が近い3種類を選びました。Aと同じ種類や同じ録音者名の音は除いています。下の点数は音域と強弱の近さを表します。</p>
+<p class="muted">YAMNetでAに近い音を3種類選びます。Aと同じ種類の音や、録音者名が同じ音は除きます。点数は音域と強弱で計算するため、候補の順番と異なることがあります。</p>
 </details><div id="opts" role="group" aria-label="Bの候補"></div>
 <div id="ab"><button id="pa"></button><button id="pb" aria-live="polite"></button></div>
 <div class="pairActions"><button id="reveal" class="dark">Bの正体を見る</button><button id="jump" class="dark" hidden>Bに似た音を探す</button></div><progress id="playbar" aria-label="再生位置" value="0" max="1"></progress>

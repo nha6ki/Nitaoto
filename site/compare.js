@@ -8,7 +8,7 @@ const comparison=(()=>{
  root.append(loading);loading.hidden=true;
  const panel=document.createElement('div');
  panel.className='vScore';
- panel.innerHTML='<span>音の類似度</span><span class="vScale" aria-hidden="true"><i></i></span><span class="vTotal" aria-live="polite"></span>';
+ panel.innerHTML='<span>音域と強弱の類似度</span><span class="vScale" aria-hidden="true"><i></i></span><span class="vTotal" aria-live="polite"></span>';
  root.prepend(panel);
  function scorePair(a,b){
    const total=soundSearch.score(a,b);
@@ -38,7 +38,7 @@ const comparison=(()=>{
    });
    html+='<div class="vTicks">'+[0,1,2,3,4,5].map(n=>'<span style="left:'+n*20+'%">'+n+(n===5?'秒':'')+'</span>').join('')+'</div></div>';
    body.innerHTML=html;
-   help.innerHTML=(spec?'<span class="vLegend">弱<i></i>強</span>上ほど高い音を示し、強い音ほど明るく映ります。':'波形の振れ幅は音の強さを表します。')+'<span class="vReadout">グラフを押して同じ時刻を比較</span>';
+   help.innerHTML=(spec?'<span class="vLegend">弱<i></i>強</span>上ほど高い音を示し、強い音ほど明るく映ります。':'波形の振れ幅は音の強さを表します。')+'<span class="vReadout">グラフを押すと、同じ位置に線が出ます。</span>';
    for(const plot of body.querySelectorAll('.vPlot')){
      plot.onkeydown=e=>{
        if(!['ArrowLeft','ArrowRight','Home','End','Delete','Backspace'].includes(e.key))return;
@@ -59,7 +59,7 @@ const comparison=(()=>{
  function mark(){
    const label=help.querySelector('.vReadout');
    if(!label)return;
-   label.textContent=probe===null?'グラフを押して同じ時刻を比較':(probe*5).toFixed(2)+'秒 · 同じ位置を押すと線が消えます';
+   label.textContent=probe===null?'グラフを押すと、同じ位置に線が出ます。':(probe*5).toFixed(2)+'秒 · 同じ位置を押すと線が消えます。';
    body.querySelectorAll('.vPlot').forEach(p=>{
      p.setAttribute('aria-valuenow',((probe??0)*5).toFixed(2));
      p.setAttribute('aria-valuetext',probe===null?'位置を選んでいません。左右の矢印キーで移動できます。':(probe*5).toFixed(2)+'秒。Deleteキーで線を消せます。')

@@ -9,13 +9,14 @@
 <div id="home">
 <section class="hero">
  <h1 id="headline" aria-live="polite">この音、何に似てる？</h1>
- <p id="lead">最長5秒の録音で、1,530種類から似た音を探せます。</p>
+ <p id="lead">身近な音を最長5秒間録音すると、1,530種類から似た音を探せます。</p>
  <svg id="bars" viewBox="0 0 480 92" aria-hidden="true"></svg>
+ <progress id="elapsed" max="5" value="0" aria-label="録音時間（秒）" hidden></progress>
  <button id="record" data-icon="mic">録音を始める</button>
  <button id="cancel" hidden>キャンセル</button>
 </section>
 <p id="message" role="alert" hidden></p>
-<p class="privacy">録音はこの端末内で比較します。ファイルへの保存や外部への送信は行いません。</p>
+<p class="privacy">録音した音はこの端末内で比較します。保存や外部への送信は行いません。</p>
 <section class="extras">
  <h2>録音せずに楽しむ</h2>
  <div class="quick">
@@ -24,12 +25,12 @@
   <a href="sounds.html#recent" class="action" data-icon="history">探索履歴 <span id="recentCount"></span></a>
  </div>
 </section>
-<a class="android" href="https://github.com/nha6ki/Nitaoto-Android/releases/latest"><svg width="30" height="36" viewBox="0 0 30 36" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="4" y="1.5" width="22" height="33" rx="5"/><path d="M11 18v-3m4 7V11m4 8v-5m-6 16h4"/></svg><span><strong>オフラインでも録音して探せます</strong><small>Android版は音源と検索機能を端末にまとめて保存します。</small></span><b>Android版を入手 <span aria-hidden="true">↗</span></b></a>
+<a class="android" href="https://github.com/nha6ki/Nitaoto-Android/releases/latest"><svg width="30" height="36" viewBox="0 0 30 36" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="4" y="1.5" width="22" height="33" rx="5"/><path d="M11 18v-3m4 7V11m4 8v-5m-6 16h4"/></svg><span><strong>オフラインで使えるAndroid版</strong><small>音源と検索機能をまとめてダウンロードできます。</small></span><b>Android版を入手 <span aria-hidden="true">↗</span></b></a>
 </div>
 <section id="results" hidden>
  <div class="between resultHead"><h1 id="heading" tabindex="-1">似ている音</h1><button id="discard">録音を消す</button></div>
  <div id="interval" class="between" hidden><span></span><button id="switch"></button></div>
- <p class="note" id="fallback" hidden>AI検索を利用できなかったため、音域と強弱で比較しました。</p>
+ <p class="note" id="fallback" hidden>AI検索を利用できなかったため、音域と強弱の近い音を表示しています。</p>
  <p class="note" id="warning" role="status" hidden></p>
  <div class="columns">
  <div>
@@ -40,10 +41,10 @@
   <button id="show" class="primary" hidden>参考候補を見る</button>
   <div class="controls"><button id="save"></button><button id="retry">録り直す</button></div>
   <div id="picks">
-   <p class="muted">候補を選ぶと、Bの音が切り替わります。</p>
+   <p class="muted">候補を選ぶと、Bが切り替わります。</p>
    <div id="ranking" role="group" aria-label="似ている音の候補"></div>
    <label id="noiseOption"><input id="noise" type="checkbox" checked>周囲の雑音を考慮する</label>
-   <p class="muted">点数は音の特徴の近さを表します。音の正体を当てる確率ではありません。</p>
+   <p class="muted" id="scoreGuide"></p>
   </div>
  </div>
  <div id="graphs">
@@ -51,6 +52,7 @@
   <details id="details"><summary>Bの録音情報と出典</summary><div id="source" class="muted"></div></details>
  </div>
  </div>
+ <p class="muted" id="lifetime">ホームを離れると、録音した音は消えます。</p>
 </section>
 </main>
 <script src="compare.js"></script><script src="home.js"></script></body></html>

@@ -38,7 +38,9 @@ function update(){
   const on=i===active,done=heard&(1<<i);
   b.classList.toggle('active',on);
   b.querySelector('.disc').innerHTML=shape(on);
-  b.setAttribute('aria-label',b.querySelector('strong').textContent+' '+(on?'停止':'再生'));
+  const action=on?'停止':done?'もう一度':'再生';
+  b.querySelector('small').textContent=action;
+  b.setAttribute('aria-label',b.querySelector('strong').textContent+' '+(done&&!on?'もう一度再生':action));
   if(!on)b.querySelector('.meter span').style.width=done?'100%':'0%'
  })
 }
@@ -52,9 +54,10 @@ function play(i){
  a.play().catch(()=>{if(a===track)a.onerror?.()});update()
 }
 
+const question=by('prompt').textContent;
 function showNames(){
-
- by('reveal').textContent=openNames?'Bの正体を隠す':'Bの正体を見る';
+ by('prompt').textContent=openNames?'音の名前を見ながら、もう一度聴き比べられます。':question;
+ by('reveal').textContent=openNames?'Bの名前を隠す':'Bの正体を見る';
  by('credits').replaceChildren();
  clips.slice(2*index,2*index+2).forEach((s,i)=>{
   box.children[i].querySelector('.picture').innerHTML=soundArt(i&&!openNames?'hidden':s.label_id);
@@ -73,7 +76,7 @@ function render(n){
  by('notice').textContent='Aは「'+clips[2*index].ja+'」です。';
  box.replaceChildren();
  clips.slice(2*index,2*index+2).forEach((s,i)=>{
-  const b=document.createElement('button');b.className='clip';b.innerHTML='<i class="picture" aria-hidden="true"></i><span class="disc"></span><strong aria-live="polite"></strong><div class="meter"><span></span></div>';
+  const b=document.createElement('button');b.className='clip';b.innerHTML='<i class="picture" aria-hidden="true"></i><span class="disc"></span><strong aria-live="polite"></strong><small></small><div class="meter"><span></span></div>';
   b.onclick=()=>play(i);box.append(b)
  });
  const ids=clips.slice(2*index,2*index+2).map(s=>s.clip_id);

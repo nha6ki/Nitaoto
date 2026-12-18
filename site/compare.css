@@ -84,12 +84,20 @@
 .sounds .clip small,#ab button small{grid-row:3;grid-column:2}
 .clip .meter{grid-row:4}
 #listen .answer{justify-content:center}
-@media(max-width:600px){
- .picture{height:76px;margin:0 0 6px}.picture svg{width:68px;height:68px}.picture:before{width:72px}
- .sounds .clip .disc,#ab button span{grid-row:2;width:30px;height:30px}
- .sounds .clip strong,#ab button strong{grid-row:3;grid-column:1/-1;align-self:start;font-size:1rem}
- .sounds .clip small,#ab button small{grid-row:2;grid-column:2;align-self:center;font-size:.8rem}
- .sounds .clip,#ab button{gap:5px 6px;padding:12px 9px}
+@media(max-width:650px){
+ .sheet .sounds,#listen #ab{grid-template-columns:1fr}
+ .sheet .sounds .clip,#listen #ab button{grid-template-columns:34px minmax(0,1fr) 54px;grid-template-rows:auto auto;gap:0 10px;align-items:center;padding:9px 13px}
+ .sheet .clip .picture,#listen #ab .picture{grid-area:1/3/3/4;height:54px;margin:0}
+ .picture svg{width:48px;height:48px}
+ .picture:before{width:50px;box-shadow:0 0 0 6px #ffffff1a}
+ .sheet .clip .disc,#listen #ab button span{grid-area:1/1/3/2;width:34px;height:34px}
+ .sheet .clip strong,#listen #ab button strong{grid-area:1/2;font-size:1rem;align-self:end;line-break:strict;text-wrap:pretty}
+ .sheet .clip .meter,#listen #ab button small{grid-area:2/2;align-self:start}
+ .sheet .clip small{display:none}
 }
-
-#comparison .vNote{font-size:.875rem;line-height:1.6;color:var(--hint);margin:0 0 12px;overflow-wrap:anywhere}
+@media(max-width:395px){
+ .sheet .clip strong,#listen #ab button strong{font-size:.94rem;letter-spacing:-.025em}
+}
+@media(max-width:350px){
+ .sheet .sounds .clip,#listen #ab button{padding-inline:9px;gap:0 7px}
+}

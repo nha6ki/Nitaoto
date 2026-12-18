@@ -22,10 +22,12 @@ function paintShelf(){
  for(const b of document.querySelectorAll('[data-view]'))b.setAttribute('aria-pressed',String(b.dataset.view===section));
  $('historyTools').hidden=section!=='recent';$('logging').checked=shelf.data.logging;
  $('forget').disabled=!shelf.data.recent.length;
+ $('recover').textContent=hasFilters()?'検索条件をクリア':'すべての音を見る';
  $('emptyMsg').textContent=section==='saved'&&!shelf.data.saved.length?'お気に入りはまだありません。音を選んで「お気に入り」を押すと、ここに追加できます。':section==='recent'&&!shelf.data.recent.length?(shelf.data.logging?'探索履歴はまだありません。「すべて」から音を選び、最後まで聴いてみましょう。':'履歴はオフです。記録するには「履歴を残す」をオンにしてください。'):'該当する録音がありません。キーワードや絞り込み条件を変えてみてください。';
  if(cur)favState($('favorite'),cur)
 }
 function showSection(name){
+ $('catalogLoading').hidden=true;
  section=name;$('query').value='';$('family').value='';$('new').checked=false;
  $('items').scrollTop=0;cur=null;filter()
 }
@@ -34,7 +36,7 @@ for(const b of document.querySelectorAll('[data-view]'))b.onclick=()=>{
  try{history.replaceState(null,'',name==='all'?location.pathname:'#'+name)}catch{}
  showSection(name)
 };
-$('favorite').onclick=()=>{if(!cur)return;shelf.toggle(cur.clip_id);if(section==='saved')filter();else update()};
+$('favorite').onclick=()=>{if(!cur)return;shelf.toggle(cur.clip_id);if(section==='saved'){filter();(cur?$('favorite'):$('recover')).focus({preventScroll:true})}else update()};
 $('logging').onchange=()=>shelf.record($('logging').checked);
 $('forget').onclick=()=>{if(confirm('探索履歴をすべて消去しますか？ お気に入りは残ります。')){shelf.clear();filter()}};
 document.addEventListener('shelf-sync',()=>{if(section==='all')update();else filter();if(modal.open)paint()});
@@ -69,12 +71,32 @@ $('volume').oninput=setLevel;
 $('filters').onclick=()=>{
  $('filterBox').hidden=!$('filterBox').hidden;$('filters').setAttribute('aria-expanded',!$('filterBox').hidden)
 };
+function hasFilters(){
+ return !!($('query').value.trim()||$('family').value||$('new').checked)
+}
 function clearFilters(){
  $('query').value=$('family').value='';$('new').checked=false;
  if(location.hash==='#added'||location.hash.startsWith('#clip-')){history.replaceState(null,'',location.pathname)}
 }
 $('reset').onclick=()=>{clearFilters();filter()};
-$('recover').onclick=()=>document.querySelector('[data-view=all]').click();
+$('recover').onclick=()=>{
+ if(hasFilters()){
+  clearFilters();filter();$('query').focus();
+ }else document.querySelector('[data-view=all]').click();
+};
+function focusList(){
+ const current=$('items').querySelector('[aria-pressed=true]');
+ if(!current)return;
+ current.focus({preventScroll:true});
+ document.querySelector('.listtop').scrollIntoView({block:'start'});
+}
+$('toList').onclick=focusList;
+$('query').addEventListener('keydown',e=>{
+ if(e.isComposing||!cur)return;
+ if(e.key==='ArrowDown'||(e.key==='Enter'&&matchMedia('(max-width:760px)').matches)){
+  e.preventDefault();focusList()
+ }
+});
 const catalogOrder=rows;
 const byType=new Map();
 for(const r of catalogOrder){
@@ -99,7 +121,7 @@ const pageSize=50;
 let page=0;
 function turnPage(change){
  const first=shown[(page+change)*pageSize];
- if(first)select(first)
+ if(first){select(first);focusList()}
 }
 $('pageBack').onclick=()=>turnPage(-1);
 $('pageForward').onclick=()=>turnPage(1);
@@ -126,7 +148,7 @@ function listRows(){
    b.onclick=()=>{
     if(cur!==r)select(r);
     const detail=document.querySelector('article');
-    if(matchMedia('(max-width:760px)').matches && detail.getBoundingClientRect().top<0){
+    if(matchMedia('(max-width:760px)').matches){
      detail.scrollIntoView({block:'start'});play.focus({preventScroll:true})
     }
    }
@@ -183,6 +205,10 @@ $('summary').textContent=new Set(rows.map(r=>r.label_id)).size.toLocaleString('j
 function update(){paintShelf();
  shown=section==='all'?Array.from(groups.values(),g=>g.includes(cur)?cur:g[0]):results;
  $('count').textContent=section==='all'?shown.length.toLocaleString('ja-JP')+'種類・'+results.length.toLocaleString('ja-JP')+'件':shown.length+'件の録音';
+ $('mobileResults').hidden=!shown.length||(!hasFilters()&&shown.length===1);
+ $('toList').hidden=shown.length===1;
+ $('matches').textContent=hasFilters()?'検索結果　'+$('count').textContent:
+  (section==='all'?'音の種類':'録音')+'　'+(shown.indexOf(cur)+1).toLocaleString('ja-JP')+' / '+shown.length.toLocaleString('ja-JP');
  listRows();
  if(!cur)return;
  $('prev').disabled=shown.indexOf(cur)<1;$('next').disabled=shown.indexOf(cur)>=shown.length-1;

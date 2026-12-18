@@ -24,11 +24,17 @@ dialog{width:min(550px,calc(100% - 24px));border-radius:26px;border:1px solid va
 #ab{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
 #ab{margin:14px 0}#ab button{display:flex;flex-direction:column;background:var(--a);color:var(--pine);font-weight:700;border:0;padding:17px 8px;font-size:1.0625rem;text-align:center;border-radius:17px}
 #ab button:last-child{background:var(--b)}
-#ab button span{background:var(--pine);color:#fff;width:41px;height:41px}#ab small{color:var(--pine);font-weight:550}#detailmsg{text-align:center;margin:10px 0}
+#ab button:last-child span{background:#93410d}#ab button span{background:#006b59;color:#fff;width:41px;height:41px}#ab small{color:var(--pine);font-weight:550}#detailmsg{text-align:center;margin:10px 0}
 #reveal,#jump,#keepB{width:100%}#creditB p{margin:12px 0}
 
 @media(max-width:960px){article{padding:18px}.grid{gap:14px}.transport{padding:14px;gap:11px}.listIcon{display:none}#items button{gap:8px}.switcher button{padding:5px 9px}}
+#mobileResults{display:none}
+.listtop{scroll-margin-top:12px}
 @media(max-width:760px){
+ #mobileResults{display:flex;align-items:center;min-height:44px;justify-content:space-between;gap:6px;margin:-7px 0 5px 3px;font-size:.875rem;color:var(--hint)}
+ #toList{background:transparent;color:var(--brand);border:0;padding:5px 8px;gap:4px;font-size:.9rem}
+ #toList .ico{width:17px}
+ #items{overscroll-behavior-y:auto}
  .pageTitle{margin:4px 0 6px}.pageTitle span{font-size:.875rem}.shelves{margin:0 0 12px;justify-content:space-between;gap:2px}.shelves button,.shelves button:first-child{padding:8px 5px;font-size:.9375rem;gap:4px}.shelves span{font-size:.8125rem;padding:0 5px}
  .tools{gap:8px;margin-bottom:12px}.searchbox{padding:0 10px;gap:6px}#query{min-height:46px}#filters{padding:7px 11px;gap:5px;font-size:.875rem}
  #filterBox,#historyTools{gap:4px 12px;margin-bottom:10px}#filterBox .select{width:100%}#filterBox button{padding:6px 9px;font-size:.875rem}

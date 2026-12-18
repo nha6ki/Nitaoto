@@ -63,6 +63,7 @@ progress();window.addEventListener('pageshow',progress)
   }
   clearResult(s);progress();draw();
   $('headline').textContent=title;$('lead').textContent=lead;
+  $('elapsed').hidden=true;$('elapsed').value=0;
   $('home').hidden=false;$('cancel').hidden=true;
   $('record').disabled=false;$('record').classList.remove('live');
   $('record').innerHTML=icon('mic')+(message?'録り直す':'録音を始める');
@@ -92,6 +93,7 @@ progress();window.addEventListener('pageshow',progress)
   }
   const s=session={phase:'permission',count:0};
   $('cancel').hidden=false;$('record').disabled=true;
+  $('record').textContent='マイクを確認中…';
   $('headline').textContent='マイクの準備中';
   $('lead').textContent='ブラウザでマイクの使用を許可してください。';
   try{
@@ -115,12 +117,17 @@ progress();window.addEventListener('pageshow',progress)
     const part=input.subarray(0,buffer.length-prev);
     buffer.set(part,prev);s.count+=part.length;
     if(s.count>=buffer.length){finish(s);return}
+    if(prev<rate/2&&s.count>=rate/2){
+     $('elapsed').value=s.count/rate;
+     $('record').disabled=false;
+    }
     const step=Math.floor(rate/20);
     if(Math.floor(prev/step)!==Math.floor(s.count/step)){
      let peak=0;
      for(let i=Math.max(0,s.count-step);i<s.count;i++)peak=Math.max(peak,Math.abs(buffer[i]));
      levels.shift();levels.push(Math.sqrt(peak*2));draw(levels);
-     $('lead').textContent='録音 '+(s.count/rate).toFixed(1)+' 秒　・　5秒で自動停止';
+     $('elapsed').value=s.count/rate;
+     $('lead').textContent=(Math.floor(s.count*10/rate)/10).toFixed(1)+'秒　・　5秒で自動停止';
     }
    }
    if(ctx.audioWorklet){
@@ -137,8 +144,9 @@ progress();window.addEventListener('pageshow',progress)
     s.node.onaudioprocess=e=>receive(e.inputBuffer.getChannelData(0));
    }
    s.phase='record';s.source.connect(s.node);s.node.connect(ctx.destination);
-   $('headline').textContent='録音中';$('lead').textContent='録音 0.0 秒　・　5秒で自動停止';
-   $('record').innerHTML=icon('stop')+'停止して探す';$('record').disabled=false;
+   $('headline').textContent='録音中';$('lead').textContent='0.0秒　・　5秒で自動停止';
+   $('elapsed').hidden=false;
+   $('record').innerHTML=icon('stop')+'停止して探す';$('record').disabled=true;
    $('record').classList.add('live');draw(levels);
    clearTimeout(s.watchdog);
    s.watchdog=setTimeout(()=>finish(s),5500);
@@ -151,8 +159,9 @@ progress();window.addEventListener('pageshow',progress)
  function busy(){
   $('results').hidden=true;$('home').hidden=false;$('cancel').hidden=false;draw();
   $('record').disabled=true;$('record').classList.remove('live');
-  $('record').textContent='検索中…';$('headline').textContent='似た音を探しています';
-  $('lead').textContent='初回は検索用データの読み込みに時間がかかります。';
+  $('elapsed').hidden=true;
+  $('record').textContent='比較中…';$('headline').textContent='似た音を探しています';
+  $('lead').textContent='録音した音の特徴を調べています。';
  }
  async function finish(s){
   if(s!==session||s.phase!=='record')return;
@@ -187,7 +196,10 @@ progress();window.addEventListener('pageshow',progress)
   s.worker.onmessage=({data})=>{
    if(session!==s||s.phase!=='analysis')return;
    if(data.error)fail(s,data.error);
-   else if(data.graph)Object.assign(s,data);
+   else if(data.graph){
+    Object.assign(s,data);
+    $('lead').textContent='初回は検索用データの読み込みに時間がかかります。';
+   }
    else if(data.fallback)fallback();
    else complete(s,data);
   };
@@ -233,6 +245,7 @@ progress();window.addEventListener('pageshow',progress)
   $('switch').textContent=s.full?'選んだ区間で探す':'全体で探す';
   $('mic').querySelector('strong').textContent=partial&&!s.full?'選んだ区間':'録音した音';
   $('fallback').hidden=!!raw;$('noiseOption').hidden=!noise;
+  $('scoreGuide').textContent=(raw?'音の特徴':'音域と強弱')+'が近いほど点数が高くなります。点数は音の正体を当てる確率ではありません。';
   $('home').hidden=true;$('results').hidden=false;
   show(s);window.scrollTo(0,0);$('heading').focus({preventScroll:true});
  }
@@ -263,14 +276,18 @@ progress();window.addEventListener('pageshow',progress)
    const b=document.createElement('button');
    b.innerHTML='<span>'+(i+1)+'</span><strong></strong><span>'+Math.round(100*value)+' 点</span>';
    b.querySelector('strong').textContent=row.ja;
-   b.onclick=()=>choose(i);return b;
+   b.onclick=()=>{revealSelection();choose(i)};return b;
   }));
   choose(0);
+ }
+ function revealSelection(){
+  // Keep the playback controls reachable when choosing a match near the bottom.
+  if($('score').getBoundingClientRect().top<0)$('score').scrollIntoView({block:'start'});
  }
  function favorite(){
   if(!session?.row)return;
   const saved=shelf.data.saved.includes(session.row.clip_id);
-  $('save').innerHTML=icon('star',saved)+(saved?'お気に入り解除':'Bをお気に入りに');
+  $('save').innerHTML=icon('star',saved)+(saved?'お気に入りを解除':'Bをお気に入りに');
   $('save').setAttribute('aria-pressed',saved);
  }
  function play(id){
@@ -291,8 +308,8 @@ progress();window.addEventListener('pageshow',progress)
  }
  $('mic').onclick=()=>play('mic');$('match').onclick=()=>play('match');
  $('show').onclick=()=>{session.expanded=true;show(session);$('match').focus()};
- $('noise').onchange=()=>show(session);
- $('switch').onclick=()=>search(session,!session.full);
+ $('noise').onchange=()=>{revealSelection();show(session)};
+ $('switch').onclick=()=>{window.scrollTo(0,0);search(session,!session.full)};
  $('save').onclick=()=>{shelf.toggle(session.row.clip_id);favorite()};
  $('record').onclick=()=>session?.phase==='record'?finish(session):start();
  $('retry').onclick=start;
