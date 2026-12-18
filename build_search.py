@@ -5,6 +5,7 @@ import json
 import re
 import shutil
 import sys
+import tarfile
 import tempfile
 import urllib.request
 from collections import defaultdict
@@ -36,6 +37,29 @@ def bars(wave):
         v = data[2*(i*len(data)//(2*count)):2*((i+1)*len(data)//(2*count))]
         return max(2, round((max(v)-min(v))*60/254))
     return base64.b64encode(bytes(map(height, range(count)))).decode()
+
+
+def runtime(out):
+    # Keep the browser entirely on the Pages origin. No third-party runtime requests.
+    hashes = {"core": "93293a3b6c9413e5023bc7713a7e7c3d06a4db8b07001580dfcd390e72b4942a",
+              "wasm-utils": "932c3f440332f87eef12cda562f96eb516bae46aea91d537519e0d4206611211"}
+    dest = out/"litert"
+    dest.mkdir()
+    for name, digest in hashes.items():
+        archive = out.parent/(name+".tgz")
+        url = f"https://registry.npmjs.org/@litertjs/{name}/-/{name}-2.6.0.tgz"
+        with urllib.request.urlopen(url, timeout=90) as response, archive.open("wb") as fh:
+            shutil.copyfileobj(response, fh)
+        check(hashlib.sha256(archive.read_bytes()).hexdigest() == digest, name)
+        with tarfile.open(archive, "r:gz") as tg:
+            js = tg.extractfile("package/dist/index.js").read().decode()
+            if name == "core":
+                js = "// Nitaoto: resolve the bundled wasm-utils locally.\n" + js.replace("@litertjs/wasm-utils", "./wasm-utils.js")
+                for variant in ("", "_compat"):
+                    for ext in ("js", "wasm"):
+                        file = f"litert_wasm{variant}_internal.{ext}"
+                        (out/file).write_bytes(tg.extractfile("package/wasm/"+file).read())
+            (dest/(name+".js")).write_text(js)
 
 
 def build(apk, out):
@@ -85,7 +109,17 @@ def build(apk, out):
                                     seconds=f"{int(n)/32000:.2f}", wave=bars(wave), src=src, lufs=level,
                                     title=title, creator=creator, source_url=url, source=kind, license=lic,
                                     license_url=terms, notes=notes[k], near=near))
-    ids = [r["clip_id"] for r in catalog]
+        ids = [r["clip_id"] for r in catalog]
+        # Android indexes follow matches.tsv, while the web UI groups by catalog type.
+        order = {k: i for i, k in enumerate(sounds)}
+        for filename in ("yamnet-u8.bin", "yamnet-pink8.bin"):
+            data = z.read("assets/"+filename)
+            check(len(data) == len(ids)*1024, filename)
+            (out/filename).write_bytes(b"".join(data[1024*order[k]:1024*(order[k]+1)] for k in ids))
+        (out/"yamnet-embedding.tflite").write_bytes(z.read("assets/yamnet-embedding.tflite"))
+        for file in ("Apache-2.0.txt", "YAMNet.txt"):
+            (out/file).write_bytes(z.read("assets/notices/"+file))
+    runtime(out)
     check(set(ids) == sounds.keys() and len(ids) == 2594, "Catalog membership")
     check(len(set(r["label_id"] for r in catalog)) == len(types) == 1530, "Types")
     for k, chunk in plots.items():
@@ -103,7 +137,7 @@ def build(apk, out):
         for key, value in replacements.items():
             text = text.replace(key, value)
         if path.suffix == ".html":
-            text = re.sub(r'((?:href|src)="[\w-]+\.(?:js|css))(?:\?[^"]*)?"', r'\1?v=android100"', text)
+            text = re.sub(r'((?:href|src)="[\w-]+\.(?:js|css))(?:\?[^"]*)?"', r'\1?v=record101"', text)
         (out/path.name).write_text(text)
     print(replacements["__COUNT__"], "new recordings:", len(new))
 

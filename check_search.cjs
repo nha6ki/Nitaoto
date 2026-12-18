@@ -46,3 +46,42 @@ for(const page of ['index','listen','sounds']){
  for(const [,local] of html.matchAll(/(?:href|src)="([\w-]+\.(?:js|css|html))/g))assert(fs.existsSync('public/'+local), local);
 }
 console.log('Android 1.0.0: 1530 types, 2594 recordings, 7782 links, credits, charts, illustrations and levels OK');
+
+// Exercise the actual capture analysis without a microphone or network.
+for(const [name,digest] of Object.entries({
+ 'yamnet-embedding.tflite':'56be2b0acf3f6d069dcfec7db3634d8a1e8526bef2f37188d253cb83cc768366',
+ 'yamnet-u8.bin':'6c63c49ba9a5b45560ded4d0e74fc6734b88e837f8f2546c619d3438db0c0319',
+ 'yamnet-pink8.bin':'3bb6312142af4a52904470030662a17dced4f6fd9cc1ef9863242a2e2303bf22'
+})){
+ const buf=fs.readFileSync('public/'+name);
+ assert.equal(require('node:crypto').createHash('sha256').update(buf).digest('hex'),digest);
+}
+for(const file of ['litert/core.js','litert/wasm-utils.js','YAMNet.txt','Apache-2.0.txt','capture.js','analysis.js'])assert(read(file).length);
+for(const variant of ['','_compat']){
+ const base='litert_wasm'+variant+'_internal';
+ assert(read(base+'.js').length);
+ assert.equal(fs.readFileSync('public/'+base+'.wasm').readUInt32BE(),0x0061736d);
+}
+for(const file of ['capture','home','compare','ui'])new vm.Script(read(file+'.js'));
+const messages=[];
+const audio=vm.runInNewContext(read('analysis.js')+'\n;({power,span,steady,prepare,analyze,gain,cosine,run:self.onmessage})',
+ {self:{},postMessage:msg=>messages.push(msg)});
+for(const size of [15999,16000,160000])audio.run({data:{pcm:new Int16Array(size)}});
+assert.equal(messages.length,3);
+assert(messages.every(m=>m.error));
+const tone=Int16Array.from({length:32000},(_,j)=>Math.round(8000*Math.sin(j*2*Math.PI*500/32000)));
+const clip=new Int16Array(160000);
+clip.set(tone,64000);
+assert.deepEqual([...audio.span(clip,audio.power(clip))],[61600,98400]);
+assert(audio.steady(tone));
+assert.equal(audio.prepare(clip).length,80000);
+assert.equal(audio.prepare(tone.slice(0,16000)).length,15600);
+assert(audio.gain(tone)>0&&audio.gain(tone)<1);
+const chart=audio.analyze(tone);
+assert.equal(chart.wave.length,160);
+assert.equal(chart.pixels.length,40*48*4);
+assert.deepEqual([...chart.shares],[0,100,0]);
+for(const hist of chart.profile)assert.equal(hist.reduce((a,b)=>a+b),10000);
+const db=fs.readFileSync('public/yamnet-u8.bin');
+assert.equal(audio.cosine(db.subarray(0,1024),db)[0],1);
+console.log('Recording assets, silence, trim, loudness, analysis, resampling and similarity OK');
