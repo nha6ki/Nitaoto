@@ -14,14 +14,14 @@ const shelf=(()=>{
   document.documentElement.dataset.theme=state.mode===2||(!state.mode&&device.matches)?'dark':'light';
   const b=document.getElementById('theme');
   if(b){
-   b.innerHTML=icon(['auto','sun','moon'][state.mode])+'<span>'+names[state.mode]+'</span>'+icon('down');
-   b.setAttribute('aria-label','配色を変更。現在は'+names[state.mode]);
+   b.innerHTML=icon(['auto','sun','moon'][state.mode])+'<span>'+tr(names[state.mode])+'</span>'+icon('down');
+   b.setAttribute('aria-label',tr('配色を変更。現在は')+tr(names[state.mode]));
    document.querySelectorAll('#modes button').forEach((btn,i)=>btn.setAttribute('aria-pressed',i===state.mode))
   }
   for(const key of ['saved','recent']){
    const n=document.getElementById(key+'Count');if(n)n.textContent=state[key].filter(visible).length
   }
-  if(!persistent){const hint=document.getElementById('storeHint');if(hint)hint.textContent='このブラウザでは、お気に入り、探索履歴、設定を保存できません。ページを離れると変更内容は失われます。'}
+  if(!persistent){const hint=document.getElementById('storeHint');if(hint)hint.textContent=tr('このブラウザでは、お気に入り、探索履歴、設定を保存できません。ページを離れると変更内容は失われます。')}
  }
  function change(f){
   if(persistent)load();f(state);
@@ -35,6 +35,7 @@ const shelf=(()=>{
   const b=document.createElement('button');b.innerHTML=icon(['auto','sun','moon'][i])+(i?name:'端末に合わせる');
   b.onclick=()=>{change(s=>s.mode=i);show(false);theme.focus()};modes.append(b)
  });
+ document.addEventListener('languagechange',paint);
  theme.onclick=()=>show(modes.hidden);
  document.addEventListener('click',e=>{if(!e.target.closest('.themebox'))show(false)});
  document.addEventListener('focusin',e=>{if(!e.target.closest('.themebox'))show(false)});

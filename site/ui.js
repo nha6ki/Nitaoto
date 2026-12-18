@@ -29,7 +29,7 @@ function activate(n){
  h.before(skip);
  h.innerHTML='<a class="brand" href="./" aria-label="Nitaoto ホーム"><svg width="36" height="36" viewBox="0 0 38 36" aria-hidden="true"><g stroke="currentColor" stroke-width="4" stroke-linecap="round"><path d="M3 15v6M9 8v20M15 3v30M21 12v12"/><path d="M27 7v22M33 14v8" stroke="#e48953"/></g></svg>Nitaoto</a><nav aria-label="メインメニュー">'+
  ['ホーム','聴き比べ','音の一覧'].map((v,i)=>'<a href="'+['./','listen.html','sounds.html'][i]+'">'+icon(['home','listen','list'][i])+v+'</a>').join('')+
- '</nav><div class="themebox"><button id="theme" aria-expanded="false" aria-controls="modes"></button><div id="modes" hidden></div></div>';
+ '</nav><div class="preferences"><button class="language" type="button"></button><div class="themebox"><button id="theme" aria-expanded="false" aria-controls="modes"></button><div id="modes" hidden></div></div></div>';
  activate(Number(document.body.dataset.page));
  document.addEventListener('DOMContentLoaded',()=>document.querySelectorAll('[data-icon]').forEach(e=>e.insertAdjacentHTML('afterbegin',icon(e.dataset.icon))),{once:true})
 })();

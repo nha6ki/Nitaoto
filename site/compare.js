@@ -32,13 +32,16 @@ const comparison=(()=>{
    records.forEach(([samples,wave,bands,image],i)=>{
      const duration=samples/32000,letter='AB'[i],pct=duration*20;
      html+='<div class="vTrack"><b>'+letter+'</b>'+(spec?'<div class="vFreq"><span>16k</span><span>1k</span><span>63 Hz</span></div>':'')+
-      '<div class="vPlot" role="slider" tabindex="0" aria-valuemin="0" aria-valuemax="5" aria-valuenow="0" aria-label="'+letter+'の'+tabs[selected]+'、'+duration.toFixed(2)+'秒"><div class="vData" style="width:'+pct+'%">'+
+      '<div class="vPlot" role="slider" tabindex="0" aria-valuemin="0" aria-valuemax="5" aria-valuenow="0" aria-label="'+letter+(language.en?' ':'の')+tr(tabs[selected])+(language.en?', ':'、')+duration.toFixed(2)+tr('秒')+'"><div class="vData" style="width:'+pct+'%">'+
       (spec?'<img alt="" src="data:image/png;base64,'+image+'">':trace(wave))+
       '</div><i class="vPlay" hidden></i><i class="vMark" hidden></i></div></div>'
    });
-   html+='<div class="vTicks">'+[0,1,2,3,4,5].map(n=>'<span style="left:'+n*20+'%">'+n+(n===5?'秒':'')+'</span>').join('')+'</div></div>';
+   html+='<div class="vTicks">'+[0,1,2,3,4,5].map(n=>'<span style="left:'+n*20+'%">'+n+(n===5?tr('秒'):'')+'</span>').join('')+'</div></div>';
    body.innerHTML=html;
-   help.innerHTML=(spec?'<span class="vLegend">弱<i></i>強</span>上ほど高い音を示し、強い音ほど明るく映ります。':'波形の振れ幅は音の強さを表します。')+'<span class="vReadout">グラフを押すと、同じ位置に線が出ます。</span>';
+   const legend=language.en
+    ? '<span class="vLegend">Soft<i></i>Loud</span>Higher frequencies are at the top. Brighter colors show stronger signals.'
+    : '<span class="vLegend">弱<i></i>強</span>上ほど高い音を示し、強い音ほど明るく映ります。';
+   help.innerHTML=(spec?legend:tr('波形の振れ幅は音の強さを表します。'))+'<span class="vReadout"></span>';
    for(const plot of body.querySelectorAll('.vPlot')){
      plot.onkeydown=e=>{
        if(!['ArrowLeft','ArrowRight','Home','End','Delete','Backspace'].includes(e.key))return;
@@ -59,22 +62,22 @@ const comparison=(()=>{
  function mark(){
    const label=help.querySelector('.vReadout');
    if(!label)return;
-   label.textContent=probe===null?'グラフを押すと、同じ位置に線が出ます。':(probe*5).toFixed(2)+'秒 · 同じ位置を押すと線が消えます。';
+   label.textContent=probe===null?tr('グラフを押すと、同じ位置に線が出ます。'):(probe*5).toFixed(2)+tr('秒 · 同じ位置を押すと線が消えます。');
    body.querySelectorAll('.vPlot').forEach(p=>{
      p.setAttribute('aria-valuenow',((probe??0)*5).toFixed(2));
-     p.setAttribute('aria-valuetext',probe===null?'位置を選んでいません。左右の矢印キーで移動できます。':(probe*5).toFixed(2)+'秒。Deleteキーで線を消せます。')
+     p.setAttribute('aria-valuetext',probe===null?tr('位置を選んでいません。左右の矢印キーで移動できます。'):(probe*5).toFixed(2)+tr('秒。Deleteキーで線を消せます。'))
    });
    body.querySelectorAll('.vMark').forEach(el=>{el.hidden=probe===null;el.style.left='min('+100*probe+'%, calc(100% - 2px))'})
  }
  function drawBands(){
-   const bars=['低音','中音','高音'].map((title,j)=>{
+   const bars=[tr('低音'),tr('中音'),tr('高音')].map((title,j)=>{
      const columns=records.map((r,i)=>{
        const v=r[2][j];return '<div class="vBar"><b>'+'AB'[i]+'</b><div><i style="width:'+v+'%"></i></div><strong>'+v+'%</strong></div>'
      }).join('');
      return '<section class="vGroup"><h3>'+title+'</h3>'+columns+'</section>'
    });
    body.innerHTML='<div class="vBands">'+bars.join('')+'</div>';
-   help.textContent='音のエネルギーを3つの音域に分けて示します。低音は250 Hz未満、中音は250 Hz以上かつ2 kHz未満、高音は2 kHz以上です。'
+   help.textContent=tr('音のエネルギーを3つの音域に分けて示します。低音は250 Hz未満、中音は250 Hz以上かつ2 kHz未満、高音は2 kHz以上です。')
  }
  function render(){
    if(!records.length)return;
@@ -115,7 +118,7 @@ const comparison=(()=>{
    watch(null,-1);probe=null;records=[];
    for(const el of [panel,choices,body,help])el.hidden=true;
    loading.hidden=false;
-   loading.textContent='グラフを読み込んでいます…';
+   loading.textContent=tr('グラフを読み込んでいます…');
    try{
      const next=await Promise.all([recording||fetchTrace(a),fetchTrace(b)]);
      if(token!==request)return;
@@ -126,8 +129,8 @@ const comparison=(()=>{
      render();cursor()
    }catch(err){
      if(token!==request)return;
-     loading.textContent='グラフを読み込めませんでした。';
-     const retry=document.createElement('button');retry.textContent='再読み込み';
+     loading.textContent=tr('グラフを読み込めませんでした。');
+     const retry=document.createElement('button');retry.textContent=tr('再読み込み');
      retry.onclick=()=>pair(a,b,recording);loading.append(retry)
    }
  }
@@ -135,5 +138,13 @@ const comparison=(()=>{
    request++;watch(null,-1);records=[];selected=0;probe=null;
    body.replaceChildren();help.replaceChildren();loading.replaceChildren();
  }
+ document.addEventListener('languagechange',()=>{
+   if(!loading.hidden&&loading.firstChild){
+     const retry=loading.querySelector('button');
+     loading.firstChild.data=retry?tr('グラフを読み込めませんでした。'):tr('グラフを読み込んでいます…');
+     if(retry)retry.textContent=tr('再読み込み');
+   }
+   render();
+ });
  return {pair,watch,clear}
 })();

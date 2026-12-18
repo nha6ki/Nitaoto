@@ -58,3 +58,10 @@ footer details p+p{margin-top:.65em}
 footer details[open]{max-width:76ch;line-height:1.8}
 .source-note{margin-block:10px;line-height:1.7;overflow-wrap:anywhere}
 .source-note a{color:var(--brand);text-decoration:underline}
+
+.preferences{display:flex;justify-self:end;align-items:center;gap:6px}
+.language{color:var(--brand);font-size:.875rem;background:transparent;border-radius:24px;padding:7px 12px;min-height:44px}
+:lang(en) body{overflow-wrap:anywhere;word-break:normal}
+html:lang(en) button{letter-spacing:normal}
+@media(max-width:940px){.preferences{gap:2px}.language{padding-inline:9px}}
+@media(max-width:390px){.preferences #theme span{display:none}.preferences #theme{gap:3px;padding-inline:6px}.brand{gap:4px;font-size:1.35rem}.language{padding-inline:8px}}

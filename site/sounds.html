@@ -2,7 +2,7 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>音の一覧 · Nitaoto</title><link rel="stylesheet" href="common.css"><link rel="stylesheet" href="sounds.css">
 <link rel="stylesheet" href="compare.css"></head><body data-page="2"><header class="bar"></header>
-<script src="sound-art.js"></script><script src="ui.js"></script><script src="shelf.js"></script><main tabindex="-1" id="main">
+<script src="sound-art.js"></script><script src="language.js"></script><script src="ui.js"></script><script src="shelf.js"></script><main tabindex="-1" id="main">
 <div id="catalog">
 <div class="between pageTitle"><h1>音の一覧</h1><span id="summary"></span></div>
 <div class="shelves" role="group" aria-label="録音の表示範囲"><button data-view="all">すべて</button><button data-view="saved">お気に入り <span id="savedCount"></span></button><button data-view="recent">探索履歴 <span id="recentCount"></span></button></div>
@@ -74,13 +74,13 @@
 <p>録音検索には<a href="YAMNet.txt">YAMNetの特徴抽出モデル</a>と<a href="https://github.com/google-ai-edge/LiteRT">LiteRT.js 2.6.0</a>（Google、TensorFlow Authors、<a href="Apache-2.0.txt">Apache License 2.0</a>）を使用しています。</p>
 <h3>このブラウザに保存する情報</h3>
 <p>マイクの音声とその特徴量は端末内で処理し、外部には送信しません。録音を消す、録り直す、またはホームから別のページへ移動すると破棄します。検索用データや候補の音源、グラフの読み込みには通信が必要です。</p>
-<p id="storeHint">お気に入りと探索履歴のほか、配色と「履歴を残す」の設定を保存します。</p>
+<p id="storeHint">お気に入りと探索履歴のほか、言語、配色と「履歴を残す」の設定を保存します。</p>
 <p>「音の一覧」とホームの録音検索で最後まで聴いた収録音は、新しい順に30件まで履歴に残ります。「似た音を探す」で再生したBは、最後まで聴いて正体を確認したときだけ履歴に残ります。</p>
 <p>「探索履歴」で「履歴を残す」をオフにすると、以後の再生は記録されません。「履歴を消去」を押しても、お気に入りは残ります。</p>
 <h3>「聴き比べ」の再開</h3>
 <p>同じタブで「聴き比べ」に戻ると、最後に開いた組から再開できます。組み合わせと「Bだけシャッフル」の直近の候補は、このタブを開いている間だけ保存します。「聴き比べ」ページでの再生は履歴に残りません。</p>
 </details></footer></div>
-</main><dialog id="listen" aria-labelledby="similarTitle"><div class="row dialogHead"><h2 id="similarTitle">似た音を聴き比べる</h2><button id="close" aria-label="閉じる" data-icon="close"></button></div>
+</main><dialog id="listen" aria-labelledby="similarTitle"><div class="row dialogHead"><h2 id="similarTitle">似た音を聴き比べる</h2><button class="language" type="button"></button><button id="close" aria-label="閉じる" data-icon="close"></button></div>
 <details class="method"><summary>候補の選び方<span id="currentMethod">YAMNet</span></summary>
 <p class="muted">YAMNetでAに近い音を3種類選びます。Aと同じ種類の音や、録音者名が同じ音は除きます。点数は音域と強弱で計算するため、候補の順番と異なることがあります。</p>
 </details><div id="opts" role="group" aria-label="Bの候補"></div>

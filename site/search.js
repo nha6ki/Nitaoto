@@ -34,11 +34,11 @@ function credit(record,side=''){
  const el=document.createElement('div');
  el.className='source-note';
  const sources={fsd:'FSD50K · Freesound',fs:'Freesound',soc:'Sounds of Changes',wws:'Work With Sounds · Wikimedia Commons',commons:'Wikimedia Commons',np:'Yellowstone National Park · NPS'};
- const fields={recordist:'録音者',account:'掲載アカウント',notice:'指定表記',listed:'配布ページの表示（2026年12月）',original:'リミックス元'};
+ const fields={recordist:tr('録音者'),account:tr('掲載アカウント'),notice:tr('指定表記'),listed:tr('配布ページの表示（2026年12月）'),original:tr('リミックス元')};
  function link(url,label){
   const a=document.createElement('a');a.href=url;a.textContent=label;a.target='_blank';a.rel='noreferrer';el.append(a);
  }
- el.append(side,record.title,' · ',record.source==='fsd'?'収録時の名義　':'',record.creator,document.createElement('br'));
+ el.append(side,record.title,' · ',record.source==='fsd'?tr('収録時の名義')+' ':'',record.creator,document.createElement('br'));
  link(record.source_url,sources[record.source]);el.append(' · ');link(record.license_url,record.license);
  for(const [key,value] of record.notes){
   el.append(document.createElement('br'),fields[key]+'　');

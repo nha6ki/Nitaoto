@@ -145,3 +145,7 @@ footer .analysisNotes[open]{padding-bottom:16px}
 footer .analysisNotes+h3{border-top:1px solid var(--line);padding-top:1.15em}
 
 #opts button{min-width:0;min-height:44px;font-size:1rem}
+.dialogHead{flex-wrap:nowrap;gap:6px}
+.dialogHead h2{flex:1}
+html:lang(en) #favorite{flex-shrink:0}
+html:lang(en) #tag{min-width:0}
