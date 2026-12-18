@@ -21,18 +21,15 @@ jobs:
       - uses: actions/checkout@v6
         with:
           persist-credentials: false
-      - name: Verify required site files
-        run: |
-          for page in index listen sounds; do test -s "dist/$page.html"; done
-          test -s dist/catalog.js
-          test -s dist/pair-data.js
-          test -d dist/audio
-          test -d dist/plots
+      - name: Build from the verified Android 1.0.0 release
+        run: python3 build_search.py
+      - name: Check recordings, comparisons and links
+        run: node check_search.cjs
       - uses: actions/configure-pages@v6
       - uses: actions/upload-pages-artifact@v5
         with:
           name: github-pages-${{ github.run_attempt }}
-          path: dist
+          path: public
       - name: Deploy to GitHub Pages
         id: deployment
         uses: actions/deploy-pages@v5
