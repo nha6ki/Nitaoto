@@ -1,83 +1,126 @@
-"""Build the static index from the Android S09 evaluation package. No browser inference."""
-import sys, os, json, hashlib, multiprocessing as mp, base64
+"""Build GitHub Pages directly from the verified public Android release. Python 3.10+, stdlib."""
+import base64
+import hashlib
+import json
+import re
+import shutil
+import sys
+import tempfile
+import urllib.request
+from collections import defaultdict
 from pathlib import Path
-import numpy as np
-DIST=Path(__file__).resolve().parent/'dist'
-android=Path(sys.argv[1]).resolve()
-sys.path.insert(0,str(android/'evaluation'))
-os.environ['NITA_ASSETS']=str(android/'app/src/debug/assets')
-from evidence import describe
-from focus import init, e, levels, focus, METHODS, normalized, compact
-from reliability import steady
-from config import CAT, ID, AUTHOR, BASE, LABEL
-def read(file):
-    return json.loads((DIST/file).read_text().split('=',1)[1].strip().rstrip(';'))
-rows=read('catalog.js')
-pairs=read('pair-data.js')
-extra=pairs['initial']
-ids=list(ID)+[a['id'] for a in extra]
-def clean(s):return ' '.join(s.casefold().split())
-def extract(i):
-    item=(rows+extra)[i]
-    path=DIST/(item['src'] if i<len(rows) else item['audio'])
-    if i<len(rows):assert path.read_bytes()==(BASE/CAT[i][3]).read_bytes()
-    a=e.decode(path)
-    v,q=describe(a)
-    assert not q[3] and v.any()
-    x=np.rint(a*32768).astype('int16')
-    l,h=focus(levels(x),len(x),METHODS['group'])
-    if i<len(rows):return v,q,l,h,len(x),None
-    from noise_features import e as model
-    def ref(x):
-        y=np.rint(np.clip(x*32768,-32768,32767)).astype('f')/32768
-        return compact(model.ai(model.downsample(y))[None])[0]
-    return v,q,l,h,len(x),[ref(a),ref(e.pink(a,8,i+200000))]
-def build():
-    assert [r['clip_id'] for r in rows]==list(ID)
-    assert [clean(r['creator']) for r in rows]==list(AUTHOR)
-    for f,digest in [('matches.tsv','5ebe8b8126f4532f34b7c01d7e620ae6ddc35fe1ca7b4dd80bdf6e7ec3b71069'),('yamnet-u8.bin','c06681738700f09231db53d99608637369dff9c09a97d9c5768e8fef9795b022'),('yamnet-pink8.bin','1f1baed449c23f1ad1bb3e11bb1b1473458fadcf0a645d666495dcb75b128eca')]:
-        assert hashlib.sha256((BASE/f).read_bytes()).hexdigest()==digest
-    with mp.Pool(8,initializer=init) as workers:
-        result=list(workers.imap(extract,range(len(ids)),chunksize=8))
-    query=normalized(np.array([x[0] for x in result],float))
-    raw,pink=[normalized(np.fromfile(BASE/f,np.uint8).reshape(len(ID),1024).astype(float)) for f in ['yamnet-u8.bin','yamnet-pink8.bin']]
-    allowed=np.array([x in pairs['pool'] for x in ID])
-    order=np.argsort(ID)
-    labels=np.array([r['label_id'] for r in rows])
-    assert len(set(zip(labels,LABEL)))==len(set(labels))==1260
-    def rank(s,mask):
-        seq=order[mask[order]]
-        seq=seq[np.argsort(-s[seq],kind='stable')]
-        return seq[np.sort(np.unique(labels[seq],return_index=True)[1])[:50]]
-    def points(x):return max(0,min(100,int(x*100+.5)))
-    def encode(s,seq):
-        return base64.b64encode(b''.join(int(j).to_bytes(2,'big')+bytes([points(s[j])]) for j in seq)).decode()
-    data={}
-    # Check both modes against S09's saved clean-condition results before Web exclusions.
-    z=np.load(android/'evaluation/results/evidence_test.npz')
-    checks=dict(zip(z['idx'],zip(z['best'][:,0],z['scores'][:,0])))
-    for i,key in enumerate(ids):
-        if i<len(ID) and not allowed[i]:continue
-        a=raw@query[i];b=np.maximum(a,pink@query[i])
-        if i in checks:
-            for mode,s in enumerate([a,b]):
-                seq=rank(s,AUTHOR!=AUTHOR[i])
-                best,scores=checks[i]
-                assert np.array_equal(seq[:5],best[mode]) and np.allclose(s[seq],scores[mode],atol=1e-10,rtol=0)
-        label,creator=(labels[i],AUTHOR[i]) if i<len(ID) else (extra[i-len(ID)]['label'],clean(extra[i-len(ID)]['author']))
-        valid=allowed&(labels!=label)&(AUTHOR!=creator)
-        _,quality,l,h,n,_=result[i]
-        item=[[] if (l,h)==(0,n) else [int(l),int(h)],bool(steady(np.array(quality)))]
-        for mode,s in enumerate([a,b]):
-            seq=rank(s,valid)
-            top,last=s[seq[0]],s[seq[49]]
-            weak=top-last<.0968 if mode else top+4*(top-last)<1.3113
-            item.extend([encode(s,seq[:32 if mode else 5]),bool(weak)])
-        if i>=len(ID) and (i-len(ID))%2==0:
-            item.append(points(max(normalized(np.array(result[i+1][-1],float))@query[i])))
-        data[key]=item
-    assert len(checks)==1080 and len(data)==len(pairs['pool'])+len(extra)
-    print('S09 parity checked before Web exclusions. Web entries:',len(data))
-    out='const yamIndex='+json.dumps([list(ID),data],separators=(',',':'))+';\n'
-    (DIST/'yam-index.js').write_text(out)
-if __name__=='__main__':build()
+from zipfile import ZipFile
+
+ROOT = Path(__file__).resolve().parent
+SOURCE = ROOT / "site"
+OUT = ROOT / "public"
+APK = "https://github.com/nha6ki/Nitaoto-Android/releases/download/v1.0.0/Nitaoto-1.0.0.apk"
+SHA256 = "e9a20ffcad2aaf4e827f0bb374cb8e73401339e99f2e5d30d1453c07369057e5"
+# Android sharedPack: PairShuffle.draw(emptySet(), 6, Random(17)).
+INITIAL = "soc573 fs595041 fs164158 fs4206 fs187563 fs233389 fs407193 fs321951 fs21560 fs55380 fs105264 fs238853".split()
+
+
+def check(ok, reason):
+    if not ok:
+        raise ValueError(reason)
+
+
+def encode(obj):
+    return json.dumps(obj, ensure_ascii=False, separators=(",", ":"))
+
+
+def bars(wave):
+    data = memoryview(base64.b64decode(wave)).cast("b")
+    count = min(112, len(data)//2)
+    def height(i):
+        v = data[2*(i*len(data)//(2*count)):2*((i+1)*len(data)//(2*count))]
+        return max(2, round((max(v)-min(v))*60/254))
+    return base64.b64encode(bytes(map(height, range(count)))).decode()
+
+
+def build(apk, out):
+    check(hashlib.sha256(apk.read_bytes()).hexdigest() == SHA256, "Unexpected APK digest")
+    new = set((SOURCE/"added.txt").read_text().split())
+    for sub in ("audio", "plots"):
+        (out/sub).mkdir()
+    plots = defaultdict(dict)
+    catalog, features = [], {}
+    with ZipFile(apk) as z:
+        def table(name):
+            return [l.split("\t") for l in z.read(f"assets/{name}.tsv").decode().splitlines()]
+        def index(name):
+            return {k: rest for k, *rest in table(name)}
+        sounds = index("matches")
+        links = index("links")
+        credits = index("credits")
+        levels = index("loudness")
+        notes = defaultdict(list)
+        for k, role, text in table("attribution"):
+            notes[k].append([role, text])
+        check(sounds.keys() == links.keys() == credits.keys() == levels.keys(), "Recording IDs")
+        check(notes.keys() <= sounds.keys() and new <= sounds.keys(), "Unknown recording")
+        types = table("catalog20")
+        for label, name, ja, en, code, parent, parent_en, family, family_en, keywords, members in types:
+            check(1 <= len(members.split()) <= 15, label)
+            for k in members.split():
+                check(re.fullmatch(r"(fs|wm|np|soc)[0-9]+", k), k)
+                source_name, _, path, spec, dynamics, artist, *_ = sounds[k]
+                samples, sha, *near = links[k]
+                kind, title, creator, url, lic, terms = credits[k]
+                check(source_name == name and path in (f"review/{k}.ogg", f"match/{k}.ogg"), k)
+                check(url.startswith("https://") and terms.startswith("https://"), k)
+                buf = z.read("assets/"+path)
+                check(hashlib.sha256(buf).hexdigest() == sha, "Audio mismatch "+k)
+                src = f"audio/{k}.ogg"
+                (out/src).write_bytes(buf)
+                key, n, wave, bands, image, fingerprint, f, d = table("charts/"+k)[0]
+                check((key,n,fingerprint,f,d) == (k,samples,sha,spec,dynamics), "Plot mismatch "+k)
+                plots[k[-2:]][k] = [int(n), wave, list(map(int,bands.split(","))), image]
+                profiles = [list(map(int,x.split(","))) for x in (f,d)]
+                features[k] = [*profiles, artist.strip().lower()]
+                level = float(levels[k][0])
+                check(-24 <= level <= 0, k)
+                catalog.append(dict(clip_id=k, label_id=label, ja=ja, en=en, family=family, parent=parent,
+                                    keywords=" ".join((name,keywords,parent_en,family_en)), added=k in new,
+                                    seconds=f"{int(n)/32000:.2f}", wave=bars(wave), src=src, lufs=level,
+                                    title=title, creator=creator, source_url=url, source=kind, license=lic,
+                                    license_url=terms, notes=notes[k], near=near))
+    ids = [r["clip_id"] for r in catalog]
+    check(set(ids) == sounds.keys() and len(ids) == 2594, "Catalog membership")
+    check(len(set(r["label_id"] for r in catalog)) == len(types) == 1530, "Types")
+    for k, chunk in plots.items():
+        (out/"plots"/(k+".json")).write_text(encode(chunk))
+    for r in catalog:
+        r["src"] += "?v=android100"
+    (out/"catalog.js").write_text("const rows="+encode(catalog)+";\n")
+    (out/"profiles.js").write_text("const profiles="+encode(features)+",initialIds="+encode(INITIAL)+";\n")
+    replacements = {"__IDS__":encode(ids), "__NEW__":str(len(new)),
+                    "__COUNT__":f"{len(types):,}種類・{len(ids):,}件の録音"}
+    for path in SOURCE.iterdir():
+        if path.suffix not in {".js", ".css", ".html", ".svg"}:
+            continue
+        text = path.read_text()
+        for key, value in replacements.items():
+            text = text.replace(key, value)
+        if path.suffix == ".html":
+            text = re.sub(r'((?:href|src)="[\w-]+\.(?:js|css))(?:\?[^"]*)?"', r'\1?v=android100"', text)
+        (out/path.name).write_text(text)
+    print(replacements["__COUNT__"], "new recordings:", len(new))
+
+
+if __name__ == "__main__":
+    with tempfile.TemporaryDirectory(dir=ROOT) as tmp:
+        if len(sys.argv) == 2:
+            apk = Path(sys.argv[1])
+        else:
+            apk = Path(tmp)/"release.apk"
+            with urllib.request.urlopen(APK, timeout=120) as response, apk.open("wb") as fh:
+                shutil.copyfileobj(response, fh)
+        dest = Path(tmp)/"public"
+        dest.mkdir()
+        build(apk, dest)
+        if OUT.exists():
+            if not (OUT/"profiles.js").is_file():
+                raise ValueError("Unrecognized public directory")
+            shutil.rmtree(OUT)
+        dest.rename(OUT)
