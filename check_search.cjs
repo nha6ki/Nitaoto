@@ -85,3 +85,11 @@ for(const hist of chart.profile)assert.equal(hist.reduce((a,b)=>a+b),10000);
 const db=fs.readFileSync('public/yamnet-u8.bin');
 assert.equal(audio.cosine(db.subarray(0,1024),db)[0],1);
 console.log('Recording assets, silence, trim, loudness, analysis, resampling and similarity OK');
+
+for(const page of ['index','listen','sounds']){
+ const html=read(page+'.html');
+ for(const [,file,hash] of html.matchAll(/(?:src|href)="([\w-]+\.(?:css|js))(?:\?v=([^"]+))?"/g)){
+  const digest=require('node:crypto').createHash('sha256').update(read(file)).digest('hex');
+  assert.equal(hash,digest.slice(0,12),file+' cache version');
+ }
+}

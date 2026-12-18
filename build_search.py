@@ -130,14 +130,21 @@ def build(apk, out):
     (out/"profiles.js").write_text("const profiles="+encode(features)+",initialIds="+encode(INITIAL)+";\n")
     replacements = {"__IDS__":encode(ids), "__NEW__":str(len(new)),
                     "__COUNT__":f"{len(types):,}種類・{len(ids):,}件の録音"}
-    for path in SOURCE.iterdir():
+    # Fingerprint the final JS and CSS after inserting catalog IDs into the scripts.
+    # Write HTML last so all referenced files are available for hashing.
+    def versioned(match):
+        name = match.group(2)
+        digest = hashlib.sha256((out/name).read_bytes()).hexdigest()[:12]
+        return f'{match.group(1)}"{name}?v={digest}"'
+
+    for path in sorted(SOURCE.iterdir(), key=lambda p: p.suffix == ".html"):
         if path.suffix not in {".js", ".css", ".html", ".svg"}:
             continue
         text = path.read_text()
         for key, value in replacements.items():
             text = text.replace(key, value)
         if path.suffix == ".html":
-            text = re.sub(r'((?:href|src)="[\w-]+\.(?:js|css))(?:\?[^"]*)?"', r'\1?v=record101"', text)
+            text = re.sub(r'((?:href|src)=)"([\w-]+\.(?:js|css))(?:\?[^"]*)?"', versioned, text)
         (out/path.name).write_text(text)
     print(replacements["__COUNT__"], "new recordings:", len(new))
 
