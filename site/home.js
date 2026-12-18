@@ -15,7 +15,7 @@ progress();window.addEventListener('pageshow',progress)
  language.bind();
  const bars=Array.from({length:48},(_,i)=>{
   const el=document.createElementNS('http://www.w3.org/2000/svg','path');
-  el.setAttribute('stroke',i<24?'#a6ebd4':'#ffc599');
+  el.setAttribute('stroke',i<24?'var(--mint)':'var(--orange)');
   el.setAttribute('stroke-width',5.8);el.setAttribute('stroke-linecap','round');
   $('bars').append(el);return el;
  });
@@ -67,7 +67,7 @@ progress();window.addEventListener('pageshow',progress)
   $('elapsed').hidden=true;$('elapsed').value=0;
   $('home').hidden=false;$('cancel').hidden=true;
   $('record').disabled=false;$('record').classList.remove('live');
-  $('record').innerHTML=icon('mic')+(message?tr('録り直す'):tr('録音を始める'));
+  $('record').textContent=(message?tr('録り直す'):tr('録音を始める'));
   $('message').hidden=!message;$('message').textContent=message;
   if(focus)$('record').focus({preventScroll:true});
  }
@@ -336,7 +336,7 @@ progress();window.addEventListener('pageshow',progress)
    for(const id of ['headline','lead','record'])refreshMessage($(id));
   }else{
    $('headline').textContent=tr(title);$('lead').textContent=tr(lead);
-   $('record').innerHTML=icon('mic')+($('message').hidden?tr('録音を始める'):tr('録り直す'));
+   $('record').textContent=($('message').hidden?tr('録音を始める'):tr('録り直す'));
    refreshMessage($('message'));
   }
  });

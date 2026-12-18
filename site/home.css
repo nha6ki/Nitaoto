@@ -1,22 +1,22 @@
-#home{max-width:920px;margin:auto}
-.hero{background:#103f3e;color:#fff;border-radius:30px;text-align:center;padding:clamp(26px,3.2vw,46px) 24px}
-.hero h1{font-size:clamp(1.6rem,3.5vw,2.7rem);letter-spacing:-.04em}
+#home{max-width:784px;margin:auto}
+.hero{background:#103f3f;color:#fff;border-radius:30px;text-align:center;padding:clamp(26px,3.2vw,46px) 24px}
+.hero h1{font-size:clamp(1.6rem,3.3vw,2.25rem);letter-spacing:-.04em}
 .hero p{margin-top:10px;font-size:1.08rem;text-wrap:balance;font-variant-numeric:tabular-nums}
-#elapsed{margin:-9px auto 18px;max-width:420px;background:#ffffff30;height:5px;accent-color:#ffc599}
+#elapsed{margin:-9px auto 18px;max-width:420px;background:#ffffff30;height:5px;accent-color:var(--orange)}
 #elapsed::-webkit-progress-bar{background:transparent}
-#elapsed::-webkit-progress-value{background:#ffc599}
-#elapsed::-moz-progress-bar{background:#ffc599}
+#elapsed::-webkit-progress-value{background:var(--orange)}
+#elapsed::-moz-progress-bar{background:var(--orange)}
 .hero #record.live:disabled{background:#d2bba9;color:#23403b}
 .hero:has(#cancel:not([hidden]))~.android{display:none}
 #lifetime{border-top:1px solid var(--line);padding-top:14px;margin-top:20px}
 #score{scroll-margin-top:12px}
 #bars{display:block;width:min(100%,530px);margin:24px auto 28px}
-.hero button{border:0;border-radius:40px;min-height:58px;width:min(100%,420px);font-size:1.15rem;color:#103f3e;background:#a6ebd4}
+.hero button{border:0;border-radius:40px;min-height:58px;width:min(100%,420px);font-size:1.125rem;font-weight:650;color:#103f3f;background:var(--mint)}
 .hero button:enabled:hover{filter:brightness(1.08)}
 .hero button:disabled{background:#386461;color:#fff}
 .hero #cancel{background:transparent;color:white;display:flex;margin:6px auto -12px;min-height:44px;font-size:.94rem}
 .hero #cancel:hover{text-decoration:underline}
-.hero #record.live{background:#ffc79c}
+.hero #record.live{background:var(--orange)}
 .privacy{color:var(--hint);font-size:.94rem;text-align:center;margin:16px 0 22px}
 .extras{border-top:1px solid var(--line);padding-block:20px 26px}
 .extras h2{font-size:1.2rem;margin-bottom:14px}
@@ -30,7 +30,7 @@
 .android small{display:block;margin-top:3px}
 .android b{margin-left:auto;color:var(--brand);font-size:.92rem}
 .android:hover b{text-decoration:underline}
-#results{border:1px solid var(--line);background:var(--panel);border-radius:24px;padding:clamp(16px,2.8vw,32px)}
+#results{padding:8px 0}
 .resultHead{margin-bottom:16px}
 .resultHead h1:focus{outline:none}
 #discard,#switch{background:none;color:var(--brand);border:none;padding:4px 6px;flex:none}
@@ -45,8 +45,8 @@
 .review .columns{display:block}
 #score{margin:0 0 12px;color:var(--hint)}
 #score strong{font-size:1.2rem;color:var(--brand)}
-.sample{display:grid;grid-template-columns:auto auto 1fr auto;gap:10px;width:100%;text-align:left;min-height:68px;background:#cff3e7;color:#103f3e;border:0;border-radius:17px;position:relative;padding:12px 16px 19px;font-size:1.04rem}
-.sample+.sample{margin-top:12px;background:#ffdfc5;color:#64300f}
+.sample{display:grid;grid-template-columns:auto auto 1fr auto;gap:10px;width:100%;text-align:left;min-height:68px;background:var(--a);color:#103f3f;border:0;border-radius:17px;position:relative;padding:12px 16px 19px;font-size:1.04rem}
+.sample+.sample{margin-top:12px;background:var(--b);color:var(--pine)}
 .sample i{background:#006b59;color:white;display:grid;place-items:center;width:34px;height:34px;border-radius:50%}
 #match i{background:#93410d}
 .sample span{font-size:.9rem}
@@ -67,30 +67,31 @@
 #graphs #comparison{margin-top:0}
 #details{border-top:1px solid var(--line);margin-top:18px}
 @media(max-width:800px){
- .hero{text-align:left;padding:24px 22px;border-radius:25px}
- .hero h1{font-size:clamp(1.38rem,5.85vw,1.75rem)}
- .hero p{font-size:1rem;margin-top:12px}
+ .hero{text-align:left;padding:22px 21px 21px;border-radius:26px}
+ .hero h1{font-size:clamp(1.375rem,5.9vw,1.65rem);letter-spacing:.01em}
+ .hero p{font-size:1rem;line-height:1.5;margin-top:14px;text-wrap:pretty}
  .hero button{display:flex;margin:auto;min-height:56px}
  #bars{margin:22px auto 24px}
- .privacy{text-align:left;margin:14px 0;font-size:.89rem}
+ .privacy{text-align:left;margin:14px 0;font-size:.875rem;line-height:1.5}
  .extras{padding:15px 0 20px}
- .extras h2{font-size:1.1rem}
+ .extras h2{font-size:1.125rem}
  .quick{grid-template-columns:1fr 1fr;gap:12px 10px}
- .quick a{padding:7px 4px;font-size:.9rem;gap:6px}
+ .quick a{padding:7px 4px;font-size:.875rem;gap:7px}
  #resume{grid-column:1/-1}
- .android{display:grid;grid-template-columns:auto 1fr;gap:6px 12px}
- .android b{grid-column:2;margin:0}
- .android svg{align-self:start}
+ .android{justify-content:center;gap:8px;padding-block:12px}
+ .android>span{display:none}
+ .android b{margin:0;font-weight:500;font-size:.875rem}
+ .android svg{width:18px;height:24px}
  .columns{grid-template-columns:minmax(0,1fr);gap:18px}
  #results{background:none;padding:0;border:0}
  #interval,.note,.sample,#ranking button,.controls button{font-size:.93rem}
  .controls button{min-height:48px}
- #score strong{font-size:1.1rem}
+ #score strong{font-size:1.125rem}
 }
 @media(max-width:380px){
- .hero{padding:20px 16px}
- .hero h1{font-size:1.3rem}
- .quick a .ico,#save .ico{display:none}
+ #save .ico{display:none}
  .sample{padding-inline:10px;gap:7px}
  .controls button{font-size:.85rem}
 }
+
+@media(max-width:340px){.hero{padding-inline:16px}.hero h1{font-size:1.25rem}}

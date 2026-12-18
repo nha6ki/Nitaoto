@@ -12,9 +12,10 @@ const shelf=(()=>{
  }
  function paint(){
   document.documentElement.dataset.theme=state.mode===2||(!state.mode&&device.matches)?'dark':'light';
+  document.querySelector('meta[name=theme-color]').content=getComputedStyle(document.documentElement).getPropertyValue('--bg').trim();
   const b=document.getElementById('theme');
   if(b){
-   b.innerHTML=icon(['auto','sun','moon'][state.mode])+'<span>'+tr(names[state.mode])+'</span>'+icon('down');
+   b.textContent=(language.en?'Theme · ':'配色・')+tr(names[state.mode]);
    b.setAttribute('aria-label',tr('配色を変更。現在は')+tr(names[state.mode]));
    document.querySelectorAll('#modes button').forEach((btn,i)=>btn.setAttribute('aria-pressed',i===state.mode))
   }

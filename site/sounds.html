@@ -1,5 +1,6 @@
 <!doctype html><html lang="ja"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#f6f6f0">
 <title>音の一覧 · Nitaoto</title><link rel="stylesheet" href="common.css"><link rel="stylesheet" href="sounds.css">
 <link rel="stylesheet" href="compare.css"></head><body data-page="2"><header class="bar"></header>
 <script src="sound-art.js"></script><script src="language.js"></script><script src="ui.js"></script><script src="shelf.js"></script><main tabindex="-1" id="main">
@@ -7,27 +8,31 @@
 <div class="between pageTitle"><h1>音の一覧</h1><span id="summary"></span></div>
 <div class="shelves" role="group" aria-label="録音の表示範囲"><button data-view="all">すべて</button><button data-view="saved">お気に入り <span id="savedCount"></span></button><button data-view="recent">探索履歴 <span id="recentCount"></span></button></div>
 <div id="historyTools" class="row" hidden><label><input type="checkbox" id="logging"> 履歴を残す</label><button id="forget">履歴を消去</button><small>一覧や録音検索で最後まで聴いた収録音を、新しい順に30件まで表示します。</small></div>
-<div class="tools"><div class="searchbox" data-icon="search"><input type="search" id="query" disabled placeholder="音の名前・分類・録音者・ID" aria-label="音を検索"></div><button id="filters" disabled aria-label="絞り込み" data-icon="tune" aria-expanded="false" aria-controls="filterBox"><span>絞り込み</span></button></div>
-<div id="filterBox" hidden><span class="select"><select id="family" aria-label="音の分類"><option value="">すべての分類</option></select></span><label><input type="checkbox" id="new"> 新着の録音のみ</label><button id="reset">検索条件をクリア</button></div>
-<div id="mobileResults" hidden>
- <span id="matches"></span><button id="toList" aria-controls="items" data-icon="down">一覧へ</button>
+<div class="tools">
+ <label class="searchbox"><span>音の名前・分類・録音者・ID</span><input type="search" id="query" disabled aria-label="音を検索"></label>
+ <button id="filters" disabled aria-label="絞り込み" aria-expanded="false" aria-controls="filterBox"><span>絞り込み</span></button>
+ <div id="mobileResults" hidden><span id="matches"></span><button id="toList" aria-controls="items">一覧へ</button></div>
+ <button id="sources" aria-controls="guide">出典</button>
 </div>
+<div id="filterBox" hidden><span class="select"><select id="family" aria-label="音の分類"><option value="">すべての分類</option></select></span><label><input type="checkbox" id="new"> 新着の録音のみ</label><button id="reset">検索条件をクリア</button></div>
 <div id="catalogLoading" class="muted" role="status">録音の一覧を読み込んでいます…</div><div class="grid" hidden><section class="panel"><div class="between listtop"><b id="count" role="status"></b><small id="listHint">録音を選んでください</small></div><div id="items" role="group" aria-label="録音一覧"></div>
 <div id="pagebar" hidden><button id="pageBack" aria-label="前のページ">前へ</button><small id="pageNum" aria-live="polite"></small><button id="pageForward" aria-label="次のページ">次へ</button></div></section>
 <article><div id="empty" hidden><p id="emptyMsg" role="status"></p><button id="recover">すべての音を見る</button></div>
 <div id="detail">
-<div class="between"><span id="tag"></span><button id="favorite"></button></div>
-<div class="recordingTitle"><i id="recordArt" aria-hidden="true"></i><div><h2 id="name"></h2><div id="eng" class="muted"></div></div></div>
+<div class="recordingTitle"><i id="recordArt" aria-hidden="true"></i><div><h2 id="name"></h2><div class="metadata"><span id="eng"></span><span id="tag"></span></div></div></div>
+<div class="playerCard">
 <div class="recordings" id="choice" hidden><label for="take">録音を選ぶ</label><span class="select"><select id="take"></select></span></div>
 <audio id="player" preload="metadata"></audio>
-<div class="transport"><button id="play" aria-label="再生"></button><div class="seek"><div id="wave"></div><input id="seek" aria-label="再生位置" type="range" min="0" max="1000" value="0"></div><span id="time"></span></div>
+<div class="transport"><div class="seek"><div id="wave"></div><input id="seek" aria-label="再生位置" type="range" min="0" max="1000" value="0"></div><span id="time"></span></div>
+<button id="play" class="primary" aria-label="再生"></button>
+<button id="explore">似た音を探す</button>
 <div class="between levels"><div class="volume" data-icon="volume"><input id="volume" type="range" min="0" max="100" value="100" aria-label="音量"></div><div class="switcher"><button id="prev">前の音</button><button id="next">次の音</button></div></div>
 <p role="alert" id="failed"></p>
-<button id="explore" class="primary" data-icon="audio">似た音を探す</button>
+<button id="favorite"></button>
 <details id="info"><summary>録音情報と出典</summary><div class="muted" id="metrics"></div><div class="muted" id="source"></div></details>
-</div></article></div>
+</div></div></article></div>
 <footer>
-<details>
+<details id="guide">
 <summary>音の分析方法・出典・保存内容</summary>
 <h3>ホームで録音して探す</h3>
 <p>録音は0.5秒から5秒まで。5秒たつと自動で停止します。音がはっきり聞こえる区間が選ばれたときは、「全体で探す」で録音全体を使えます。</p>
@@ -60,7 +65,7 @@
 <dd>周波数を25帯域に分けてエネルギーの割合を求めます。強弱は25ミリ秒ごとに測り、最も強い区間を基準に12段階に分けて、それぞれの時間の割合を求めます。各区分でAとBの小さい方の割合を足し、音域と強弱それぞれの重なりを整数の百分率にします。2つの平均を四捨五入した値が類似度です。音が鳴る順番は点数に影響しません。</dd>
 </dl>
 </details>
-<h3>録音の出典と利用条件</h3>
+<h3 id="sourceHeading" tabindex="-1">録音の出典と利用条件</h3>
 <p>Web版とAndroid版1.0.0は、同じ__COUNT__を使用しています。「録音情報と出典」から原題、録音者、配布ページ、利用条件を確認できます。「聴き比べ」では「Bの正体を見る」を押すと、両方の出典が表示されます。</p>
 <p>録音には、CC0、CC BY 3.0、CC BY 4.0、パブリックドメインのものがあります。再利用する際は、録音ごとの利用条件や補足をご確認ください。</p>
 <p>聴き比べやすいように録音の一部を切り出し、音量を調整してモノラルのOgg形式に変換しています。再生時には、録音ごとの音量差を抑えるため、−24&nbsp;LUFSを目安に音量を調整します。</p>
