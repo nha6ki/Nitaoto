@@ -1,4 +1,5 @@
 const symbols={
+ mic:'M8 5a4 4 0 0 1 8 0v7a4 4 0 0 1-8 0ZM5 11v1a7 7 0 0 0 14 0v-1M12 19v4m-4 0h8',
  home:'M3 10 12 3l9 7v10a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1Z',
  play:'M6 4v16l14-8Z',stop:'M5 5h14v14H5Z',pause:'M5 4h5v16H5zM14 4h5v16h-5z',
  listen:'M3 16v-4a9 9 0 0 1 18 0v4M3 14a2 2 0 0 1 2-2h2v8H5a2 2 0 0 1-2-2ZM21 14a2 2 0 0 0-2-2h-2v8h2a2 2 0 0 0 2-2Z',
@@ -27,7 +28,7 @@ function activate(n){
  skip.onclick=e=>{e.preventDefault();document.querySelector('main').focus()};
  h.before(skip);
  h.innerHTML='<a class="brand" href="./" aria-label="Nitaoto ホーム"><svg width="36" height="36" viewBox="0 0 38 36" aria-hidden="true"><g stroke="currentColor" stroke-width="4" stroke-linecap="round"><path d="M3 15v6M9 8v20M15 3v30M21 12v12"/><path d="M27 7v22M33 14v8" stroke="#e48953"/></g></svg>Nitaoto</a><nav aria-label="メインメニュー">'+
- ['ホーム','聴き比べ','音を探す'].map((v,i)=>'<a href="'+['./','listen.html','sounds.html'][i]+'">'+icon(['home','listen','search'][i])+v+'</a>').join('')+
+ ['ホーム','聴き比べ','音の一覧'].map((v,i)=>'<a href="'+['./','listen.html','sounds.html'][i]+'">'+icon(['home','listen','list'][i])+v+'</a>').join('')+
  '</nav><div class="themebox"><button id="theme" aria-expanded="false" aria-controls="modes"></button><div id="modes" hidden></div></div>';
  activate(Number(document.body.dataset.page));
  document.addEventListener('DOMContentLoaded',()=>document.querySelectorAll('[data-icon]').forEach(e=>e.insertAdjacentHTML('afterbegin',icon(e.dataset.icon))),{once:true})

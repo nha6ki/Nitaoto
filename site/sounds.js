@@ -22,7 +22,7 @@ function paintShelf(){
  for(const b of document.querySelectorAll('[data-view]'))b.setAttribute('aria-pressed',String(b.dataset.view===section));
  $('historyTools').hidden=section!=='recent';$('logging').checked=shelf.data.logging;
  $('forget').disabled=!shelf.data.recent.length;
- $('emptyMsg').textContent=section==='saved'&&!shelf.data.saved.length?'お気に入りはまだありません。音を選んで「お気に入り」を押すと、ここに追加できます。':section==='recent'&&!shelf.data.recent.length?(shelf.data.logging?'再生履歴はまだありません。「すべて」から音を選び、最後まで聴いてみましょう。':'履歴はオフです。記録するには「履歴を残す」をオンにしてください。'):'該当する録音がありません。キーワードや絞り込み条件を変えてみてください。';
+ $('emptyMsg').textContent=section==='saved'&&!shelf.data.saved.length?'お気に入りはまだありません。音を選んで「お気に入り」を押すと、ここに追加できます。':section==='recent'&&!shelf.data.recent.length?(shelf.data.logging?'探索履歴はまだありません。「すべて」から音を選び、最後まで聴いてみましょう。':'履歴はオフです。記録するには「履歴を残す」をオンにしてください。'):'該当する録音がありません。キーワードや絞り込み条件を変えてみてください。';
  if(cur)favState($('favorite'),cur)
 }
 function showSection(name){
@@ -36,7 +36,7 @@ for(const b of document.querySelectorAll('[data-view]'))b.onclick=()=>{
 };
 $('favorite').onclick=()=>{if(!cur)return;shelf.toggle(cur.clip_id);if(section==='saved')filter();else update()};
 $('logging').onchange=()=>shelf.record($('logging').checked);
-$('forget').onclick=()=>{if(confirm('再生履歴をすべて消去しますか？ お気に入りは残ります。')){shelf.clear();filter()}};
+$('forget').onclick=()=>{if(confirm('探索履歴をすべて消去しますか？ お気に入りは残ります。')){shelf.clear();filter()}};
 document.addEventListener('shelf-sync',()=>{if(section==='all')update();else filter();if(modal.open)paint()});
 
 const play=$('play'),seek=$('seek'),wave=$('wave');

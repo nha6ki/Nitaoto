@@ -1,12 +1,12 @@
 <!doctype html><html lang="ja"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>音を探す · Nitaoto</title><link rel="stylesheet" href="common.css"><link rel="stylesheet" href="sounds.css">
+<title>音の一覧 · Nitaoto</title><link rel="stylesheet" href="common.css"><link rel="stylesheet" href="sounds.css">
 <link rel="stylesheet" href="compare.css"></head><body data-page="2"><header class="bar"></header>
 <script src="sound-art.js"></script><script src="ui.js"></script><script src="shelf.js"></script><main tabindex="-1" id="main">
 <div id="catalog">
-<div class="between pageTitle"><h1>音を探す</h1><span id="summary"></span></div>
-<div class="shelves" role="group" aria-label="録音の表示範囲"><button data-view="all">すべて</button><button data-view="saved">お気に入り <span id="savedCount"></span></button><button data-view="recent">再生履歴 <span id="recentCount"></span></button></div>
-<div id="historyTools" class="row" hidden><label><input type="checkbox" id="logging"> 履歴を残す</label><button id="forget">履歴を消去</button><small>「音を探す」で最後まで聴いた録音を、新しい順に30件まで表示します。</small></div>
+<div class="between pageTitle"><h1>音の一覧</h1><span id="summary"></span></div>
+<div class="shelves" role="group" aria-label="録音の表示範囲"><button data-view="all">すべて</button><button data-view="saved">お気に入り <span id="savedCount"></span></button><button data-view="recent">探索履歴 <span id="recentCount"></span></button></div>
+<div id="historyTools" class="row" hidden><label><input type="checkbox" id="logging"> 履歴を残す</label><button id="forget">履歴を消去</button><small>「音の一覧」とホームの録音検索で最後まで聴いた収録音を、新しい順に30件まで表示します。</small></div>
 <div class="tools"><div class="searchbox" data-icon="search"><input type="search" id="query" disabled placeholder="音の名前・分類・録音者・ID" aria-label="音を検索"></div><button id="filters" disabled aria-label="絞り込み" data-icon="tune" aria-expanded="false" aria-controls="filterBox"><span>絞り込み</span></button></div>
 <div id="filterBox" hidden><span class="select"><select id="family" aria-label="音の分類"><option value="">すべての分類</option></select></span><label><input type="checkbox" id="new"> 新着の録音のみ</label><button id="reset">検索条件をクリア</button></div>
 <div id="catalogLoading" class="muted" role="status">録音の一覧を読み込んでいます…</div><div class="grid" hidden><section class="panel"><div class="between listtop"><b id="count" role="status"></b><small id="listHint">録音を選んでください</small></div><div id="items" role="group" aria-label="録音一覧"></div>
@@ -26,7 +26,11 @@
 <footer>
 <details>
 <summary>音の分析方法・出典・保存内容</summary>
-<h3>似た音の選び方と類似度</h3>
+<h3>ホームで録音して探す</h3>
+<p>マイクの使用を許可すると、最長5秒間録音します。音がはっきり聞こえる区間を自動で選んだ場合は、「全体で探す」で録音全体を比較できます。</p>
+<p>YAMNetで録音の特徴を取り出し、収録音とのコサイン類似度を100倍して四捨五入します。同じ種類からは最も近い録音だけを残し、上位5種類を表示します。「周囲の雑音を考慮する」をオンにすると、収録音にピンクノイズを加えた場合も比較し、高い方の類似度を使います。</p>
+<p>モデルを利用できないときは、下記の「聴き比べ」と同じ音域と強弱の点数で検索します。</p>
+<h3>音の一覧と聴き比べ</h3>
 <p>「似た音を探す」では、音の特徴を捉えるモデル「YAMNet」を使い、Aに近い音を3種類選びます。Aと同じ種類の音や、録音者名が同じ音は除きます。</p>
 <p>聴き比べの点数は、音域と強弱がどれくらい似ているかを100点満点で表します。検索とは別の方法で計算するため、候補の順番と点数の順番は一致しないことがあります。</p>
 <p>「Bだけシャッフル」では、Aを固定し、音域と強弱が近い上位8種類からBを選び直します。</p>
@@ -47,7 +51,7 @@
 <dd>32ミリ秒（1,024サンプル）の区間を12.5ミリ秒ずつずらし、ハン窓をかけて短時間フーリエ変換（STFT）を行います。各周波数の振幅を2乗し、録音全体で足し合わせて音域ごとのエネルギーを求めます。</dd>
 <dt>スペクトログラムの色</dt>
 <dd>62.5&nbsp;Hzから16&nbsp;kHzまでを対数目盛りで48帯域に分けます。隣り合う2区間を1組とし、各帯域の最大振幅をデシベルに換算します。振幅1を0&nbsp;dBとして、−85&nbsp;dBから−15&nbsp;dBの範囲を64段階の色で表します。</dd>
-<dt>候補の検索</dt>
+<dt>音の一覧での候補の検索</dt>
 <dd>録音全体を16&nbsp;kHzに変換し、YAMNetで抽出した1,024次元の特徴を時間方向に平均します。特徴ベクトルのコサイン類似度を求め、種類ごとに最も近い録音を残します。候補にはAndroid版の「音の一覧」と同じ検索結果を使用します。</dd>
 <dt>聴き比べの点数</dt>
 <dd>周波数を25帯域に分けてエネルギーの割合を求めます。強弱は25ミリ秒ごとに測り、最も強い区間を基準に12段階に分けて、それぞれの時間の割合を求めます。各区分でAとBの小さい方の割合を足し、音域と強弱それぞれの重なりを整数の百分率にします。2つの平均を四捨五入した値が類似度です。音が鳴る順番は点数に影響しません。</dd>
@@ -64,10 +68,12 @@
 <li><a href="https://zenodo.org/records/4060432">FSD50K v1.0</a>（<a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>）<br>E. Fonseca, X. Favory, J. Pons, F. Font &amp; X. Serra</li>
 </ul>
 <p>FSD50Kの録音は収録時の名義と利用条件を記載しています。配布ページの表示が異なる場合はその内容も併記しています。</p>
+<p>録音検索には<a href="YAMNet.txt">YAMNetの特徴抽出モデル</a>と<a href="https://github.com/google-ai-edge/LiteRT">LiteRT.js 2.6.0</a>（Google、TensorFlow Authors、<a href="Apache-2.0.txt">Apache License 2.0</a>）を使用しています。</p>
 <h3>このブラウザに保存する情報</h3>
-<p id="storeHint">お気に入りと再生履歴のほか、配色と「履歴を残す」の設定を保存します。</p>
-<p>「音を探す」で最後まで聴いた録音は、新しい順に30件まで履歴に残ります。「似た音を探す」で再生したBは、最後まで聴いて正体を確認したときだけ履歴に残ります。</p>
-<p>「再生履歴」で「履歴を残す」をオフにすると、以後の再生は記録されません。「履歴を消去」を押しても、お気に入りは残ります。</p>
+<p>マイクの音声とその特徴量は端末内で処理し、外部には送信しません。録音を消す、録り直す、またはホームから別のページへ移動すると破棄します。検索用データや候補の音源、グラフの読み込みには通信が必要です。</p>
+<p id="storeHint">お気に入りと探索履歴のほか、配色と「履歴を残す」の設定を保存します。</p>
+<p>「音の一覧」とホームの録音検索で最後まで聴いた収録音は、新しい順に30件まで履歴に残ります。「似た音を探す」で再生したBは、最後まで聴いて正体を確認したときだけ履歴に残ります。</p>
+<p>「探索履歴」で「履歴を残す」をオフにすると、以後の再生は記録されません。「履歴を消去」を押しても、お気に入りは残ります。</p>
 <h3>「聴き比べ」の再開</h3>
 <p>同じタブで「聴き比べ」に戻ると、最後に開いた組から再開できます。組み合わせと「Bだけシャッフル」の直近の候補は、このタブを開いている間だけ保存します。「聴き比べ」ページでの再生は履歴に残りません。</p>
 </details></footer></div>

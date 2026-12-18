@@ -1,28 +1,56 @@
 <!doctype html><html lang="ja"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Nitaoto · 身近な音を聴き比べよう</title><link rel="stylesheet" href="common.css"><link rel="stylesheet" href="home.css">
+<title>Nitaoto · 録音して似た音を探す</title>
+<meta name="description" content="身近な音を最長5秒録音して、似た音を探してみよう。波形やスペクトログラムを見ながら、録音した音と候補を聴き比べられます。">
+<link rel="stylesheet" href="common.css"><link rel="stylesheet" href="compare.css"><link rel="stylesheet" href="home.css">
 </head><body data-page="0"><header class="bar"></header>
-<script src="ui.js"></script><script src="shelf.js"></script><main tabindex="-1" id="main"><div class="hero">
-<svg class="scene" viewBox="0 0 660 380" preserveAspectRatio="xMaxYMax slice" aria-hidden="true">
-<defs>
-<linearGradient id="sky" x2="0" y2="1"><stop stop-color="#103f3e"/><stop offset=".74" stop-color="#3b8376"/><stop offset="1" stop-color="#6cb09a"/></linearGradient>
-<linearGradient id="fade"><stop stop-color="#103f3e"/><stop offset=".42" stop-color="#103f3e" stop-opacity="0"/></linearGradient>
-<linearGradient id="sun" x2="0" y2="1"><stop stop-color="#fff0c4"/><stop offset="1" stop-color="#ffa078"/></linearGradient>
-</defs>
-<path fill="url(#sky)" d="M0 0H660V380H0Z"/>
-<circle cx="449" cy="177" r="111" fill="url(#sun)"/>
-<g fill="none" stroke="#9ce2c3" opacity=".42"><circle cx="449" cy="177" r="129"/><circle cx="449" cy="177" r="151"/><circle cx="449" cy="177" r="175"/></g>
-<path fill="#67a992" d="M0 280Q93 196 177 229T321 184T469 213T660 135V380H0Z"/>
-<path fill="#428772" d="M0 243Q111 174 211 221T423 241T553 208T660 185V380H0Z"/>
-<path fill="#215e55" d="M0 246Q131 156 273 236T525 256T660 216V380H0Z"/>
-<path fill="#123f3e" d="M0 275Q171 213 298 283T574 290L660 265V380H0Z"/>
-<defs><path id="pine" d="M0 0-6 16-3 15-10 27-6 26-14 39-8 37-16 52H-2V60H2V52H16L8 37 14 39 6 26 10 27 3 15 6 16Z"/></defs>
-<g fill="#164d45"><use href="#pine" transform="translate(580 252) scale(0.65)"/><use href="#pine" transform="translate(603 228) scale(1.1)"/><use href="#pine" transform="translate(626 225) scale(0.95)"/><use href="#pine" transform="translate(658 180) scale(1.65)"/><use href="#pine" transform="translate(571 260) scale(0.5)"/><use href="#pine" transform="translate(645 195) scale(1.45)"/><use href="#pine" transform="translate(594 244) scale(0.8)"/><use href="#pine" transform="translate(613 255) scale(0.6)"/><use href="#pine" transform="translate(552 268) scale(0.4)"/><use href="#pine" transform="translate(341 257) scale(0.48)"/><use href="#pine" transform="translate(326 245) scale(0.6)"/><use href="#pine" transform="translate(305 233) scale(0.7)"/><use href="#pine" transform="translate(291 236) scale(0.45)"/></g><g id="grooves" fill="none" stroke-width="1.25"></g>
-<path fill="url(#fade)" d="M0 0H660V380H0Z"/>
-<g fill="none" stroke="#143f3d" stroke-width="2.8" stroke-linecap="round"><path d="M416 141q9 -1 14 7q4 -8 14 -9M466 116q6 0 10 5q4 -6 11 -6M474 165q6 0 10 5q4 -6 11 -6"/></g></svg>
-<div><div class="eyebrow">__COUNT__</div><h1>このふたつ、似てる？</h1><p>AとBを聴いて、Bの正体を当てよう。<br>波形や音域も見比べられます。</p><a href="listen.html" id="resume" data-icon="play"><span>聴き比べを始める</span></a><a class="browse" href="sounds.html" data-icon="search">音を探す</a></div></div>
-
-<div class="quick"><a href="sounds.html#saved" data-icon="star">お気に入り <span id="savedCount"></span></a><a href="sounds.html#recent" data-icon="history">再生履歴 <span id="recentCount"></span></a><a class="added" href="sounds.html#added" data-icon="audio">新着 <span>__NEW__</span></a></div>
-<a class="android" href="https://github.com/nha6ki/Nitaoto-Android/releases/latest"><svg width="30" height="36" viewBox="0 0 30 36" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="4" y="1.5" width="22" height="33" rx="5"/><path d="M11 18v-3m4 7V11m4 8v-5m-6 16h4"/></svg><span><strong>身近な音を録音して探す</strong><small>最長5秒の録音から、似た音を最大5種類表示します。</small></span><b>Android版を入手 <span aria-hidden="true">↗</span></b></a>
+<script src="ui.js"></script><script src="shelf.js"></script>
+<main tabindex="-1" id="main">
+<div id="home">
+<section class="hero">
+ <h1 id="headline" aria-live="polite">この音、何に似てる？</h1>
+ <p id="lead">最長5秒の録音で、1,530種類から似た音を探せます。</p>
+ <svg id="bars" viewBox="0 0 480 92" aria-hidden="true"></svg>
+ <button id="record" data-icon="mic">録音を始める</button>
+ <button id="cancel" hidden>キャンセル</button>
+</section>
+<p id="message" role="alert" hidden></p>
+<p class="privacy">録音はこの端末内で比較します。ファイルへの保存や外部への送信は行いません。</p>
+<section class="extras">
+ <h2>録音せずに楽しむ</h2>
+ <div class="quick">
+  <a href="listen.html" class="action" id="resume" data-icon="listen"><span>聴き比べを始める</span></a>
+  <a href="sounds.html#saved" class="action" data-icon="star">お気に入り <span id="savedCount"></span></a>
+  <a href="sounds.html#recent" class="action" data-icon="history">探索履歴 <span id="recentCount"></span></a>
+ </div>
+</section>
+<a class="android" href="https://github.com/nha6ki/Nitaoto-Android/releases/latest"><svg width="30" height="36" viewBox="0 0 30 36" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="4" y="1.5" width="22" height="33" rx="5"/><path d="M11 18v-3m4 7V11m4 8v-5m-6 16h4"/></svg><span><strong>オフラインでも録音して探せます</strong><small>Android版は音源と検索機能を端末にまとめて保存します。</small></span><b>Android版を入手 <span aria-hidden="true">↗</span></b></a>
+</div>
+<section id="results" hidden>
+ <div class="between resultHead"><h1 id="heading" tabindex="-1">似ている音</h1><button id="discard">録音を消す</button></div>
+ <div id="interval" class="between" hidden><span></span><button id="switch"></button></div>
+ <p class="note" id="fallback" hidden>AI検索を利用できなかったため、音域と強弱で比較しました。</p>
+ <p class="note" id="warning" role="status" hidden></p>
+ <div class="columns">
+ <div>
+  <div id="score" class="between" aria-live="polite"><span></span><strong></strong></div>
+  <button class="sample" id="mic"><i></i><b>A</b><strong>録音した音</strong><span>再生</span><em></em></button>
+  <button class="sample" id="match"><i></i><b>B</b><strong></strong><span>再生</span><em></em></button>
+  <p id="playError" role="alert" hidden>再生できませんでした。ブラウザと通信状態をご確認ください。</p>
+  <button id="show" class="primary" hidden>参考候補を見る</button>
+  <div class="controls"><button id="save"></button><button id="retry">録り直す</button></div>
+  <div id="picks">
+   <p class="muted">候補を選ぶと、Bの音が切り替わります。</p>
+   <div id="ranking" role="group" aria-label="似ている音の候補"></div>
+   <label id="noiseOption"><input id="noise" type="checkbox" checked>周囲の雑音を考慮する</label>
+   <p class="muted">点数は音の特徴の近さを表します。音の正体を当てる確率ではありません。</p>
+  </div>
+ </div>
+ <div id="graphs">
+  <div id="comparison" role="region" aria-label="音の比較"></div>
+  <details id="details"><summary>Bの録音情報と出典</summary><div id="source" class="muted"></div></details>
+ </div>
+ </div>
+</section>
 </main>
-<script src="home.js"></script></body></html>
+<script src="compare.js"></script><script src="home.js"></script></body></html>

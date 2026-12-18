@@ -21,7 +21,7 @@ const shelf=(()=>{
   for(const key of ['saved','recent']){
    const n=document.getElementById(key+'Count');if(n)n.textContent=state[key].filter(visible).length
   }
-  if(!persistent){const hint=document.getElementById('storeHint');if(hint)hint.textContent='このブラウザでは、お気に入り、再生履歴、設定を保存できません。ページを離れると変更内容は失われます。'}
+  if(!persistent){const hint=document.getElementById('storeHint');if(hint)hint.textContent='このブラウザでは、お気に入り、探索履歴、設定を保存できません。ページを離れると変更内容は失われます。'}
  }
  function change(f){
   if(persistent)load();f(state);

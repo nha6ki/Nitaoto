@@ -64,3 +64,8 @@ h1{font-size:clamp(1.375rem,3vw,1.8rem)}
 #chooseA{text-overflow:ellipsis}
 #shuffleB small{font-size:.72rem}
 @media(max-width:540px){#shuffleB #shuffleHint{display:none}.pairNav button,#shuffle{min-height:44px}.selectA{margin-bottom:10px}}
+.sheet>p.muted{margin-bottom:12px}
+.sheet #shuffleB{min-height:48px;border:1px solid var(--line);background:var(--panel);padding:9px 8px}
+.sheet #shuffleB #shuffleHint{display:block;margin-top:5px;font-size:.81rem;line-height:1.45}
+.sheet #shuffle .fullLabel{display:inline}
+@media(min-width:800px){.sheet .pairActions{grid-template-columns:1fr 1fr}}

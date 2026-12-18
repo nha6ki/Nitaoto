@@ -110,24 +110,30 @@ const comparison=(()=>{
      return t[id]
    })
  }
- async function pair(a,b){
+ async function pair(a,b,recording=null){
    const token=++request;
    watch(null,-1);probe=null;records=[];
    for(const el of [panel,choices,body,help])el.hidden=true;
    loading.hidden=false;
    loading.textContent='グラフを読み込んでいます…';
    try{
-     const next=await Promise.all([fetchTrace(a),fetchTrace(b)]);
+     const next=await Promise.all([recording||fetchTrace(a),fetchTrace(b)]);
      if(token!==request)return;
      records=next;loading.hidden=true;
      for(const el of [panel,choices,body,help])el.hidden=false;
-     scorePair(a,b);render();cursor()
+     panel.hidden=!!recording;
+     if(!recording)scorePair(a,b);
+     render();cursor()
    }catch(err){
      if(token!==request)return;
      loading.textContent='グラフを読み込めませんでした。';
      const retry=document.createElement('button');retry.textContent='再読み込み';
-     retry.onclick=()=>pair(a,b);loading.append(retry)
+     retry.onclick=()=>pair(a,b,recording);loading.append(retry)
    }
  }
- return {pair,watch}
+ function clear(){
+   request++;watch(null,-1);records=[];selected=0;probe=null;
+   body.replaceChildren();help.replaceChildren();loading.replaceChildren();
+ }
+ return {pair,watch,clear}
 })();
