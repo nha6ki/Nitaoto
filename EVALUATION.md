@@ -185,7 +185,7 @@ interval("focus", "whole", other, 808)
 
 ## 日本語
 
-[English](#evaluating-audio-similarity-search) · [README](README.md#日本語) · [現在の実装](TECHNICAL.md#日本語) · [再集計用データ](evaluation.csv) · [Pythonコード](#reproduce-the-results)
+[English](#evaluating-audio-similarity-search) · [README](README.ja.md) · [現在の実装](TECHNICAL.md#日本語) · [再集計用データ](evaluation.csv) · [Pythonコード](#reproduce-the-results)
 
 **録音検索にはYAMNetの特徴とコサイン類似度を採用しました。** 音域と強弱だけで探す方式より、別の録音者名で登録された同じ種類の音を見つけやすく、複数の方式を混ぜても明確な上積みが見られなかったためです。音域と強弱は、聴き比べの説明とモデルを使えない場合の検索に活用しています。
 

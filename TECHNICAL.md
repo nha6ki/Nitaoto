@@ -123,7 +123,7 @@ The [recording credits](https://github.com/nha6ki/Nitaoto-Android/releases/downl
 
 ## 日本語
 
-[English](#how-nitaoto-finds-similar-sounds) · [README](README.md#日本語) · [方式の選定と比較実験](EVALUATION.md#日本語) · [Android版](https://github.com/nha6ki/Nitaoto-Android#日本語)
+[English](#how-nitaoto-finds-similar-sounds) · [README](README.ja.md) · [方式の選定と比較実験](EVALUATION.md#日本語) · [Android版](https://github.com/nha6ki/Nitaoto-Android/blob/main/README.ja.md)
 
 Web版とAndroid版1.0.0は、1,530種類・2,594件の収録音と検索の基本方式を共有しています。以下のソースへのリンクはWeb版の実装です。
 
@@ -220,7 +220,7 @@ Web版で雑音用の特徴量だけを取得できなければ、通常の特�
 
 ### ビルドとカタログ更新
 
-[ローカル実行手順](README.md)と[GitHub Actions](.github/workflows/static.yml)は同じビルドと検査を使います。
+[ローカル実行手順](README.ja.md#手元で実行する)と[GitHub Actions](.github/workflows/static.yml)は同じビルドと検査を使います。
 
 1. [build_search.py](build_search.py) がAndroid版の公開APKと `@litertjs/core`、`@litertjs/wasm-utils` 2.6.0を取得し、固定したSHA-256と照合します。
 2. APKの `catalog20.tsv` と `matches.tsv` を録音IDで対応付け、Webの表示順に特徴量を並べます。2,594件 × 1,024次元で、通常用と雑音用の特徴量は各2,656,256バイトです。一覧の候補は各3件、合計7,782件です。
