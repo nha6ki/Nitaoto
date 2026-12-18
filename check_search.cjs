@@ -14,6 +14,10 @@ assert.equal(new Set(rows.map(r=>r.label_id)).size,1530);
 assert.equal(rows.filter(r=>r.added).length,366);
 assert.equal(new Set(rows.map(r=>r.parent)).size,14);
 assert.equal(new Set(rows.map(r=>r.family)).size,77);
+for(const [field,count] of [['en',1530],['parentEn',14],['familyEn',77]]){
+ assert(rows.every(r=>r[field]?.trim()),'Missing '+field);
+ assert.equal(new Set(rows.map(r=>r[field])).size,count,field);
+}
 const get=id=>soundSearch.pool[id];
 const author=id=>profiles[id][2];
 const distinct=list=>new Set(list.map(id=>get(id).label_id)).size;

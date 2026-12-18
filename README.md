@@ -4,6 +4,10 @@
 
 [**Web版を開く**](https://nha6ki.github.io/Nitaoto/)　·　[Android版を入手](https://github.com/nha6ki/Nitaoto-Android)　·　[技術資料](TECHNICAL.md)　·　[方式の選定と比較実験](EVALUATION.md)
 
+Select **English** in the web app header to switch languages. You can search the catalog in English or Japanese. Your browser remembers your choice.
+
+Web版は初回に日本語で開きます。画面右上の「English」または「日本語」で、録音や聴き比べを続けながら表示言語を切り替えられます。
+
 ## マイクを使わずに試す
 
 [雨の音を開く](https://nha6ki.github.io/Nitaoto/sounds.html#clip-fs270918) → **似た音を探す** → **候補 2** の順に選んでください。AとBを聴いたら「Bの正体を見る」を押してみましょう。

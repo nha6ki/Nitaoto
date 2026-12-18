@@ -105,6 +105,7 @@ def build(apk, out):
                 level = float(levels[k][0])
                 check(-24 <= level <= 0, k)
                 catalog.append(dict(clip_id=k, label_id=label, ja=ja, en=en, family=family, parent=parent,
+                                    familyEn=family_en, parentEn=parent_en,
                                     keywords=" ".join((name,keywords,parent_en,family_en)), added=k in new,
                                     seconds=f"{int(n)/32000:.2f}", wave=bars(wave), src=src, lufs=level,
                                     title=title, creator=creator, source_url=url, source=kind, license=lic,
