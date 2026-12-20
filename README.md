@@ -10,6 +10,8 @@
 
 The web app opens in Japanese on your first visit. Select **English** in the header to switch languages. Your browser remembers your choice. You can search the catalog in either language.
 
+![Nitaoto on the web. Home shows the recording controls, Listen compares two spectrograms, and Catalog shows the Rainfall clip.](web-screens.png)
+
 ## Try it without a microphone
 
 1. Open [Rainfall](https://nha6ki.github.io/Nitaoto/sounds.html#clip-fs270918) and select **English** if needed.
@@ -21,9 +23,9 @@ The web app opens in Japanese on your first visit. Select **English** in the hea
 
 Select **Spectrogram** to compare the two clips. Higher frequencies appear near the top of each plot. Brighter colors indicate a stronger signal.
 
-The screenshot below shows the Japanese interface. The two clips score **87.9/100** using YAMNet.
+The two clips score **87.9/100** using YAMNet.
 
-<p align="center"><img src="comparison.png" width="460" alt="Spectrograms of rainfall and a bamboo forest, with a similarity score of 87.9 out of 100."></p>
+<p align="center"><img src="comparison.png?v=545cb5ef" width="460" alt="Spectrograms of rainfall and a bamboo forest, with a similarity score of 87.9 out of 100."></p>
 
 </details>
 
