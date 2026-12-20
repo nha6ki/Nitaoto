@@ -6,7 +6,7 @@
 
 [README](README.md) · [Search evaluation](EVALUATION.md) · [Android release](https://github.com/nha6ki/Nitaoto-Android)
 
-The web app and [Android v1.1.0](https://github.com/nha6ki/Nitaoto-Android/releases/tag/v1.1.0) use the same YAMNet model, search index and scoring rules on Home, Listen and Catalog. See the [interactive walkthrough](https://nha6ki.github.io/projects/nitaoto/technical/) for an example.
+The web app and [Android v1.1.0](https://github.com/nha6ki/Nitaoto-Android/releases/tag/v1.1.0) use the same YAMNet model, search index and scoring rules on Home, Listen and Catalog. See [how Nitaoto ranks matches](https://nha6ki.github.io/projects/nitaoto/#how-nitaoto-finds-similar-sounds) for an example.
 
 <a id="scores"></a>
 
