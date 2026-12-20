@@ -103,13 +103,7 @@ footer details{border-top:0}
 #listen{width:min(740px,calc(100% - 28px));max-height:94dvh;padding:0 24px 18px;scroll-padding-top:78px;scrollbar-width:thin}
 .dialogHead{position:sticky;top:0;z-index:5;background:var(--panel);padding:16px 0 10px;border-bottom:1px solid var(--line)}
 #close{border:0;border-radius:50%;width:44px;padding:0;background:var(--tint)}
-.method summary{display:flex;align-items:center;gap:12px;min-height:46px;list-style:none;color:var(--hint);font-size:.875rem}
-.method summary::-webkit-details-marker{display:none}
-.method summary:after{content:"";border:solid var(--brand);border-width:0 2px 2px 0;width:7px;height:7px;transform:rotate(45deg);margin-top:-4px}
-.method[open] summary:after{transform:rotate(225deg);margin-top:4px}
-#currentMethod{color:var(--brand);font-size:.9375rem}
-
-#opts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px}
+#opts{margin-top:12px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px}
 #opts button{border:none;background:var(--tint);color:var(--hint);border-radius:12px;padding:5px 2px}
 #opts button[aria-pressed=true]{color:var(--on);background:var(--brand)}
 #ab{margin:12px 0}
