@@ -49,7 +49,7 @@ The web app downloads the model, audio clips, and charts as needed. For offline 
 
 ## Recordings and licenses
 
-The web app and Android v1.0.0 share the same recordings and model. The web app uses a revised index and scoring rules. The catalog covers 14 categories and 77 subcategories, with up to 15 clips per sound type. Before reusing a clip, check its source and license under **Recording details and credits** or in the [full credits and license list](https://github.com/nha6ki/Nitaoto-Android/releases/download/v1.0.0/Nitaoto-Credits.html).
+The web app and [Android v1.1.0](https://github.com/nha6ki/Nitaoto-Android/releases/tag/v1.1.0) share the recordings, YAMNet model, search index, charts and scoring rules. The catalog covers 14 categories and 77 subcategories, with up to 15 clips per sound type. Before reusing a clip, check its source and license under **Recording details and credits** or in the [full credits and license list](https://github.com/nha6ki/Nitaoto-Android/releases/download/v1.1.0/Nitaoto-Credits.html).
 
 ## Run locally
 
@@ -66,6 +66,6 @@ python3 -m http.server 8000 --bind 127.0.0.1 --directory public
 
 Open [the local preview](http://127.0.0.1:8000/). For microphone access, use a loopback address like this one or serve the app over HTTPS.
 
-The build downloads the Android v1.0.0 APK, verifies its SHA-256 checksum, and rebuilds the catalog from its audio, credits and model. If you already have the APK, replace the build command with `python3 build_search.py /path/to/Nitaoto-1.0.0.apk`. Both options require internet access to fetch the LiteRT.js runtime. The build regenerates `public/` from the files in `site/` and the downloaded assets.
+The build still requires the **v1.0.0 APK** as a fixed source of audio, credits and model weights. It downloads that file, verifies its SHA-256 checksum and regenerates the index and charts used in v1.1.0. If you already have the APK, replace the build command with `python3 build_search.py /path/to/Nitaoto-1.0.0.apk`. Both options require internet access to fetch the LiteRT.js runtime. The build regenerates `public/` from the files in `site/` and the downloaded assets.
 
 Please report problems in [Issues](https://github.com/nha6ki/Nitaoto/issues). Include your browser, operating system, and steps to reproduce the issue. Reports are public. Leave out recordings and personal information.

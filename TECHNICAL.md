@@ -6,7 +6,7 @@
 
 [README](README.md) · [Search evaluation](EVALUATION.md) · [Android release](https://github.com/nha6ki/Nitaoto-Android)
 
-The web app compares YAMNet embeddings on all three screens. It shares the 2,594 recordings and the model with Android v1.0.0. The updated web index, charts and search behavior are built separately while Android still uses its original release.
+The web app and [Android v1.1.0](https://github.com/nha6ki/Nitaoto-Android/releases/tag/v1.1.0) use the same YAMNet model, search index and scoring rules on Home, Listen and Catalog. See the [interactive walkthrough](https://nha6ki.github.io/projects/nitaoto/technical/) for an example.
 
 <a id="scores"></a>
 
@@ -36,6 +36,8 @@ The worker has 30 seconds for analysis after a separate 45-second preparation st
 
 [The builder](build_search.py) checks the Android APK and Ogg hashes, preserves clip and type IDs, and [decodes each clip once](generate.py) with libsndfile 1.2.2. It generates charts, playback levels, embeddings and all 20,752 neighbor slots from the same PCM. A versioned directory includes the runtime, ordered index, model and manifest. [Checks](check_search.cjs) verify per-ID assets and independently rank all pairs before Pages deployment. See the [build instructions](README.md#run-locally).
 
+The web build reads the original audio and model from the pinned v1.0.0 APK. For v1.1.0, we compared the signed APK with the generated web data. The model and index matched byte for byte. We also matched all 2,594 clips by ID, including their audio, labels, attribution, playback levels and charts, and independently reproduced the order of all 20,752 suggestions. Microphones and audio processing can still vary by device.
+
 ## Credits and licenses
 
-The [recording credits](https://github.com/nha6ki/Nitaoto-Android/releases/download/v1.0.0/Nitaoto-Credits.html) list the original titles, creators, sources and terms for all 2,594 clips. The catalog contains 1,340 CC0 recordings, 743 under CC BY 3.0, 485 under CC BY 4.0 and 26 in the public domain. See the [model notes](https://nha6ki.github.io/Nitaoto/YAMNet.txt) and [Apache License 2.0](https://nha6ki.github.io/Nitaoto/Apache-2.0.txt) for YAMNet.
+The [recording credits](https://github.com/nha6ki/Nitaoto-Android/releases/download/v1.1.0/Nitaoto-Credits.html) list the original titles, creators, sources and terms for all 2,594 clips. The catalog contains 1,340 CC0 recordings, 743 under CC BY 3.0, 485 under CC BY 4.0 and 26 in the public domain. See the [model notes](https://nha6ki.github.io/Nitaoto/YAMNet.txt) and [Apache License 2.0](https://nha6ki.github.io/Nitaoto/Apache-2.0.txt) for YAMNet.

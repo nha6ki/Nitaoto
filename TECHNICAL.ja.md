@@ -4,7 +4,7 @@
 
 [README](README.ja.md) · [方式の選定と比較実験](EVALUATION.ja.md) · [Android版](https://github.com/nha6ki/Nitaoto-Android/blob/main/README.ja.md)
 
-Web版は全画面の点数をYAMNetに統一しました。Android v1.0.0と収録音2,594件とモデルを共有し、検索用データとグラフをWeb版で先行更新しています。
+Web版と[Android版 v1.1.0](https://github.com/nha6ki/Nitaoto-Android/releases/tag/v1.1.0)は、ホーム、聴き比べ、音の一覧のすべてで、同じYAMNetモデル、検索用データ、採点方法を使います。
 
 ## 類似度と候補
 
@@ -32,8 +32,10 @@ Web版は全画面の点数をYAMNetに統一しました。Android v1.0.0と収
 
 [ビルド](build_search.py)でAPKとOggのハッシュを検査し、IDを維持したまま[共通PCM](generate.py)をlibsndfile 1.2.2で一度だけ復号します。グラフ、ラウドネス、特徴量、上位8件の計20,752枠を再生成します。実行環境とデータに共通の版を付け、[公開前の検査](check_search.cjs)でIDごとの内容と独立に再計算した候補順を照合します。[ビルド手順](README.ja.md#手元で実行する)
 
+Web版のビルドでは、原音とモデルの取得元をv1.0.0のAPKに固定しています。v1.1.0の署名済みAPKとWeb版の生成データを照合したところ、モデルと検索用の特徴量はバイト単位で一致しました。全2,594件について、録音IDごとに音声、名称、出典、再生用の音量情報、グラフが一致し、候補の並び順も全20,752枠で再計算結果と一致しました。マイクの特性や端末側の音声処理によって、録音結果には差が生じます。
+
 ## 出典と利用条件
 
-[録音別の出典と利用条件](https://github.com/nha6ki/Nitaoto-Android/releases/download/v1.0.0/Nitaoto-Credits.html)には、原題、名義、配布元とライセンスが掲載されています。収録音の内訳はCC0が1,340件、CC BY 3.0が743件、CC BY 4.0が485件、パブリックドメインが26件です。
+[録音別の出典と利用条件](https://github.com/nha6ki/Nitaoto-Android/releases/download/v1.1.0/Nitaoto-Credits.html)には、原題、名義、配布元とライセンスが掲載されています。収録音の内訳はCC0が1,340件、CC BY 3.0が743件、CC BY 4.0が485件、パブリックドメインが26件です。
 
 モデルの出典、変更箇所、ライセンスは [YAMNet.txt](https://nha6ki.github.io/Nitaoto/YAMNet.txt) と [Apache-2.0.txt](https://nha6ki.github.io/Nitaoto/Apache-2.0.txt) を参照してください。

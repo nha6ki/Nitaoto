@@ -29,7 +29,7 @@
 
 全画面でYAMNetの特徴量のコサイン類似度を使い、順位を決めてから小数第1位まで表示します。点数は音の特徴の近さを表します。同じ音源である確率は示しません。検索に失敗したら、ホームを離れる前に同じ録音で再検索できます。
 
-Web版ではAndroid v1.0.0と同じ収録音とモデルを使い、検索用データと点数の計算方法を先行して更新しています。
+Web版と[Android版 v1.1.0](https://github.com/nha6ki/Nitaoto-Android/releases/tag/v1.1.0)では、収録音、YAMNetモデル、検索用データ、グラフ、点数の計算方法が共通です。
 
 ## 録音と保存内容
 
@@ -39,7 +39,7 @@ Web版ではAndroid v1.0.0と同じ収録音とモデルを使い、検索用デ
 
 ## 収録音の出典と利用条件
 
-収録音は14の大分類と77の小分類に分かれ、1種類あたり最大15件です。各録音の出典と利用条件は「録音情報と出典」または[出典一覧](https://github.com/nha6ki/Nitaoto-Android/releases/download/v1.0.0/Nitaoto-Credits.html)で確認できます。
+収録音は14の大分類と77の小分類に分かれ、1種類あたり最大15件です。各録音の出典と利用条件は「録音情報と出典」または[出典一覧](https://github.com/nha6ki/Nitaoto-Android/releases/download/v1.1.0/Nitaoto-Credits.html)で確認できます。
 
 ## 手元で実行する
 
@@ -56,6 +56,6 @@ python3 -m http.server 8000 --bind 127.0.0.1 --directory public
 
 [ローカルのプレビュー](http://127.0.0.1:8000/)を開きます。マイクを使うには、この例のようにループバックアドレスを使うか、HTTPSで配信してください。
 
-ビルド時にAndroid版v1.0.0のAPKを取得し、SHA-256を照合してから音声・出典・モデルからデータを再生成します。APKをすでにお持ちの場合は、ビルドコマンドを `python3 build_search.py /path/to/Nitaoto-1.0.0.apk` に置き換えられます。どちらの場合もLiteRT.jsの取得にはインターネット接続が必要です。`public/` は `site/` のファイルと取得したデータからビルドのたびに再生成されます。
+ビルドの入力は **v1.0.0のAPK** に固定しています。自動で取得したAPKのSHA-256を照合し、収録音、出典、モデルを取り出して、v1.1.0と共通の検索用データとグラフを再生成します。APKをすでにお持ちの場合は、ビルドコマンドを `python3 build_search.py /path/to/Nitaoto-1.0.0.apk` に置き換えられます。どちらの場合もLiteRT.jsの取得にはインターネット接続が必要です。`public/` は `site/` のファイルと取得したデータからビルドのたびに再生成されます。
 
 不具合は [Issues](https://github.com/nha6ki/Nitaoto/issues) にお寄せください。投稿は公開されるため、録音や個人情報は含めないでください。

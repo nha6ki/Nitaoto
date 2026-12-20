@@ -8,7 +8,7 @@
 
 ## Three methods on original recordings
 
-We asked whether the five highest-ranked sound types included the query type under another recordist name. The development catalog contained 2,698 clips across 1,260 types. Among 208 types with multiple credits, 69 types (562 queries) were used for selection and 139 types (1,080 queries) for evaluation. We excluded all recordings credited to the query name, retained the best clip per type, and averaged hit rates equally across types.
+We asked whether the five highest-ranked sound types included the query type under another recordist name. The development catalog contained 2,698 clips across 1,260 types. Among 208 types with multiple credits, 69 types (562 queries) were used for selection and 139 types (1,080 queries) for evaluation. We excluded all recordings with the same credited name as the query recording, retained the best clip per type, and averaged hit rates equally across types.
 
 | Representation | Dimensions | Selection | Evaluation |
 |---|---:|---:|---:|
@@ -22,11 +22,11 @@ YAMNet found the query type in 603 of 1,080 trials (55.83% when weighting record
 
 ## Release catalog check
 
-Using the original public index, 1,245 queries across 183 types had eligible matches under a different name. Full recordings yielded 612 top-five hits and a type-weighted rate of 35.74%. Using every proposed segment where available yielded 607 hits and 36.04%. The type-weighted difference was +0.29 points [−1.42, +2.00]. There was no clear overall gain, so segment search is optional. The effect of letting listeners decide which segments to use remains unknown. The two evaluations overlap by 797 queries and should not be pooled.
+Of the 2,594 clips in the release catalog, 1,245 across 183 types had a same-type match under another recordist name. This check used the original-audio index and allowed the query type, as in a microphone search. Catalog and Listen deliberately exclude that type. Full recordings yielded 612 top-five hits and a type-weighted rate of 35.74%. We substituted the suggested excerpt for the full recording in all 756 cases where one was available. This gained 50 hits and lost 55, for 607 hits and a type-weighted rate of 36.04%. The type-weighted difference was +0.29 points after rounding the difference (95% paired bootstrap interval across types, −1.42 to +2.00 points, 10,000 draws, seed 1214). There was no clear overall gain, so segment search is optional. The effect of letting listeners decide which segments to use remains unknown. The two evaluations overlap by 797 queries and should not be pooled.
 
 ## Reproduce the results
 
-The CSV reports the first rank of the query type. Count ranks up to five as hits and average by type. See the [archived nine-method study](https://github.com/nha6ki/Nitaoto/blob/36de6838abf9b223104f8c76de63fd0bc1910548/EVALUATION.md) and [historical data](evaluation.csv) for earlier experiments with background noise and automatic selection.
+The CSV reports the first rank of the query type in the three-method comparison. Both ID columns restart in each split. To reproduce the intervals, sort types by numeric ID before drawing indices with NumPy’s default_rng(624). Count ranks up to five as hits and average by type. See the [archived nine-method study](https://github.com/nha6ki/Nitaoto/blob/36de6838abf9b223104f8c76de63fd0bc1910548/EVALUATION.md) and [historical data](evaluation.csv) for earlier experiments with background noise and automatic selection.
 
 ```python
 import csv
