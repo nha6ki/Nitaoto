@@ -4,11 +4,18 @@
 <title>聴き比べ · Nitaoto</title><link rel="stylesheet" href="common.css"><link rel="stylesheet" href="compare.css">
 <link rel="stylesheet" href="listen.css"></head><body data-page="1"><header class="bar"></header>
 <script src="sound-art.js"></script><script src="language.js"></script><script src="features.js"></script><script src="playback.js"></script><script src="ui.js"></script><script src="shelf.js"></script><main tabindex="-1" id="main"><section class="sheet"><h1 class="sr-only">聴き比べ</h1>
-<div class="pairNav"><button id="prev" disabled>前の組へ</button><button id="shuffle" aria-label="ペアをシャッフル" title="AとBの両方を入れ替える"><span>ペアをシャッフル</span></button></div>
 <span class="sr-only" id="notice" role="status"></span>
 
 <div id="sounds" class="sounds"></div>
-<div class="pairActions"><button id="reveal" class="primary">Bの正体を見る</button><button id="shuffleB" type="button" aria-label="Bだけシャッフル" title="Aを固定して、似た音からBを選び直す">Bだけシャッフル</button></div>
+<div class="pairActions">
+ <button id="reveal" class="primary">Bの正体を見る</button>
+ <button id="prev" disabled aria-label="前の組へ" title="前の組へ">
+  <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5 3 11l6 6M3 11h11a6 6 0 0 1 6 6v2"/></svg>
+  <span>前の組へ</span>
+ </button>
+ <button id="shuffle" title="AとBの両方を入れ替える">ペアをシャッフル</button>
+ <button id="shuffleB" title="Aを固定して、似た音からBを選び直す">Bだけシャッフル</button>
+</div>
 <div id="error" role="alert"></div><div id="comparison" role="region" aria-label="音の比較"></div>
 
 <div id="credits"></div></section>

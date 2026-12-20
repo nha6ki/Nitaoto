@@ -1,19 +1,27 @@
 main{max-width:784px}
-.pairNav{display:flex;align-items:center;justify-content:flex-end;flex-wrap:wrap;gap:10px;margin-bottom:12px}
-#prev{margin-right:auto}
-.pairNav button{font-size:.875rem;color:var(--brand);padding-inline:14px}
-#prev:disabled{display:none}
-.sheet .pairActions{margin-top:12px;grid-template-columns:1fr 1fr}
-#shuffleB{color:var(--brand)}
-#shuffleB:active{background:var(--selected)}
+.sheet .pairActions{
+ margin-top:12px;
+ grid-template-columns:auto repeat(2,minmax(0,1fr));
+ gap:10px 12px
+}
+.pairActions button{min-height:48px;overflow-wrap:anywhere;text-wrap:balance}
+#reveal{grid-column:1/-1}
+#prev{border-color:transparent;padding-inline:12px}
+#prev:disabled{background:transparent;opacity:.55}
+.pairActions button:not(.primary):enabled{color:var(--brand)}
+.pairActions button:not(.primary):enabled:active{background:var(--selected)}
+@media(hover:hover){
+ #prev:enabled:hover{background:var(--tint)}
+}
 #credits:not(:empty){margin-top:17px;font-size:.875rem;color:var(--hint);overflow-wrap:anywhere}
 #error:not(:empty){margin-top:10px}
 @media(max-width:650px){
- .pairNav{gap:5px;margin-bottom:8px}
- .pairNav button{font-size:.8125rem;padding:5px 10px}
- .sheet .pairActions{grid-template-columns:1fr;margin-top:8px}
- .sheet .pairActions button{min-height:48px;font-size:.875rem}
+ .sheet .pairActions{margin-top:8px;gap:8px}
+ .sheet .pairActions button{padding-inline:6px;font-size:.875rem}
+ #prev{width:44px}
+ #prev span{display:none}
 }
-@media(max-width:350px){
- .pairNav button{padding-inline:7px;font-size:.78rem}
+@media(max-width:359px){
+ .sheet .pairActions{column-gap:6px}
+ .sheet .pairActions button:not(.primary){padding-inline:3px;font-size:.8125rem}
 }
