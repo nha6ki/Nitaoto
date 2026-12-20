@@ -14,12 +14,12 @@ The web app opens in Japanese on your first visit. Select **English** in the hea
 
 1. Open [Rainfall](https://nha6ki.github.io/Nitaoto/sounds.html#clip-fs270918) and select **English** if needed.
 2. Choose **Find similar sounds**, then **Match 2**.
-3. Play A and B. Can you tell what B is? Select **Reveal sound B** to check.
+3. Play **Rainfall** and **Bamboo forest** to hear how they compare.
 
 <details>
-<summary>See the answer and compare the spectrograms</summary>
+<summary>Compare the spectrograms</summary>
 
-B is **Bamboo forest**. Select **Spectrogram** to compare the two clips. Higher frequencies appear near the top of each plot. Brighter colors indicate a stronger signal.
+Select **Spectrogram** to compare the two clips. Higher frequencies appear near the top of each plot. Brighter colors indicate a stronger signal.
 
 The screenshot below shows the Japanese interface. The two clips score **87.9/100** using YAMNet.
 
@@ -30,7 +30,7 @@ The screenshot below shows the Japanese interface. The two clips score **87.9/10
 ## Explore the collection
 
 - **[Home](https://nha6ki.github.io/Nitaoto/)** — Select **Start recording** and allow microphone access. Record for 0.5 to 5 seconds. Select **Stop and search** to finish early. The first search uses the full recording. If a distinct sound stands out, choose **Search this part** to focus on it.
-- **[Listen](https://nha6ki.github.io/Nitaoto/listen.html)** — Guess the identity of sound B. **Shuffle B only** keeps A and cycles through the eight closest sound types without repeats within a round.
+- **[Listen](https://nha6ki.github.io/Nitaoto/listen.html)** — Choose **Shuffle pair** to replace both sounds or **Shuffle B only** to keep A and change B.
 - **[Catalog](https://nha6ki.github.io/Nitaoto/sounds.html)** — Browse by category, search by name, or save favorites. Select **Find similar sounds** to explore three suggestions from different sound types.
 
 ### How to read the scores
