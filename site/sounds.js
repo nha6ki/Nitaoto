@@ -51,7 +51,7 @@ function drawWave(r){
  wave.innerHTML=svg+svg
 }
 function progressAudio(){
- const duration=Number(cur?.seconds)||player.duration||0;
+ const duration=player.duration||Number(cur?.seconds)||0;
  const f=duration?player.currentTime/duration:0;
  seek.value=Math.round(f*1000);wave.style.setProperty('--pos',(100*f)+'%');
  const sec=x=>Math.max(0,x).toFixed(1)+tr('秒');
@@ -65,11 +65,11 @@ play.onclick=()=>{
  $('failed').textContent='';
  if(!player.paused){player.pause();return}
  const id=cur?.clip_id;
- player.play().catch(e=>{if(id===cur?.clip_id&&e.name!=='AbortError')$('failed').textContent=tr('音を再生できませんでした。通信状態を確認して、もう一度お試しください。')})
+ playback.play(player,volumeFor(cur)).catch(e=>{if(id===cur?.clip_id&&e.name!=='AbortError')$('failed').textContent=tr('音を再生できませんでした。通信状態を確認して、もう一度お試しください。')})
 };
-seek.oninput=()=>{if(cur&&player.readyState){player.currentTime=Number(cur.seconds)*Number(seek.value)/1000;progressAudio()}};
+seek.oninput=()=>{if(cur&&player.readyState){player.currentTime=(player.duration||Number(cur.seconds))*Number(seek.value)/1000;progressAudio()}};
 function volumeFor(record){return playbackVolume(record,Number($('volume').value)/100)}
-function setLevel(){if(cur)player.volume=volumeFor(cur)}
+function setLevel(){if(cur)playback.level(player,volumeFor(cur))}
 $('volume').oninput=setLevel;
 $('filters').onclick=()=>{
  $('filterBox').hidden=!$('filterBox').hidden;$('filters').setAttribute('aria-expanded',!$('filterBox').hidden)
@@ -276,7 +276,7 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden)player.paus
 
 const modal=$('listen');
 let origin,dest,idx,seen=[false,false],openB=false,tune=null,side=-1;
-function halt(){comparison.watch(null,-1);if(tune){tune.onended=tune.onerror=tune.ontimeupdate=null;tune.pause()}tune=null;side=-1;$('playbar').value=0}
+function halt(){comparison.watch(null,-1);if(tune){tune.onended=tune.onerror=tune.ontimeupdate=null;tune.pause();playback.release(tune)}tune=null;side=-1;$('playbar').value=0}
 function paint(keepMessage=false){
 
  $('keepB').hidden=!openB;if(openB)favState($('keepB'),dest);
@@ -288,12 +288,12 @@ function paint(keepMessage=false){
  $('creditB').replaceChildren()
  if(openB)$('creditB').append(credit(origin,'A　'),credit(dest,'B　'));
 }
-function matchesOf(r){return r.near}
+function matchesOf(r){return r.near.slice(0,3)}
 function pick(n){halt();idx=n;dest=lookupClip.get(matchesOf(origin)[n]);comparison.pair(origin.clip_id,dest.clip_id);openB=false;seen[1]=false;$('opts').replaceChildren();matchesOf(origin).forEach((_,i)=>{let b=document.createElement('button');b.textContent=tr('候補')+' '+(i+1);b.setAttribute('aria-label',tr('候補')+' '+(i+1));b.setAttribute('aria-pressed',String(i===idx));b.onclick=()=>{if(i!==idx){pick(i);$('opts').children[i].focus({preventScroll:true})}};$('opts').append(b)});paint()}
 function explore(r){player.pause();seen=[false,false];origin=r;pick(0);if(!modal.open)modal.showModal();else $('opts').firstElementChild.focus({preventScroll:true});modal.scrollTop=0}
 
 $('keepB').onclick=()=>{if(openB){shelf.toggle(dest.clip_id);paint()}};
-function playSide(i){const before=side;halt();if(i===before){paint();return}side=i;const a=new Audio((i?dest:origin).src);tune=a;a.volume=volumeFor(i?dest:origin);comparison.watch(a,i);paint();a.ontimeupdate=()=>{$('playbar').value=a.currentTime/Number((i?dest:origin).seconds)||0};a.onended=()=>{if(tune===a){seen[i]=true;if(i===0||openB)shelf.heard((i?dest:origin).clip_id);halt();paint();}};a.play().catch(()=>{if(tune===a){halt();paint();$('detailmsg').textContent=tr('音を再生できませんでした。通信状態を確認して、もう一度お試しください。')}})}
+function playSide(i){const before=side;halt();if(i===before){paint();return}side=i;const a=new Audio((i?dest:origin).src);tune=a;comparison.watch(a,i);paint();a.ontimeupdate=()=>{$('playbar').value=a.currentTime/(a.duration||Number((i?dest:origin).seconds))||0};a.onended=()=>{if(tune===a){seen[i]=true;if(i===0||openB)shelf.heard((i?dest:origin).clip_id);halt();paint();}};playback.play(a,volumeFor(i?dest:origin)).catch(()=>{if(tune===a){halt();paint();$('detailmsg').textContent=tr('音を再生できませんでした。通信状態を確認して、もう一度お試しください。')}})}
 $('explore').onclick=()=>explore(cur);$('pa').onclick=()=>playSide(0);$('pb').onclick=()=>playSide(1);
 $('reveal').onclick=()=>{if(openB)return;halt();openB=true;if(seen[1])shelf.heard(dest.clip_id);paint();$('jump').focus({preventScroll:true})};
 $('jump').onclick=()=>explore(dest);$('close').onclick=()=>modal.close();modal.onclose=()=>{halt();if(section!=='all')filter();else update()};

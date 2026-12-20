@@ -19,27 +19,25 @@ The web app opens in Japanese on your first visit. Select **English** in the hea
 <details>
 <summary>See the answer and compare the spectrograms</summary>
 
-B is **Bamboo forest**. Select **Spectrogram** to compare the two clips. Higher frequencies appear near the top of each plot. Brighter colors indicate more energy.
+B is **Bamboo forest**. Select **Spectrogram** to compare the two clips. Higher frequencies appear near the top of each plot. Brighter colors indicate a stronger signal.
 
-The screenshot below shows the Japanese interface. The two clips score **77/100** for overlap in frequency and loudness.
+The screenshot below shows the Japanese interface. The two clips score **87.9/100** using YAMNet.
 
-<p align="center"><img src="comparison.png" width="460" alt="Spectrograms of rainfall and a bamboo forest, with a frequency and loudness similarity score of 77 out of 100."></p>
+<p align="center"><img src="comparison.png" width="460" alt="Spectrograms of rainfall and a bamboo forest, with a similarity score of 87.9 out of 100."></p>
 
 </details>
 
 ## Explore the collection
 
-- **[Home](https://nha6ki.github.io/Nitaoto/)** — Select **Start recording** and allow microphone access. Record for 0.5 to 5 seconds. Select **Stop and search** to finish early. If the app focuses on the wrong part, select **Use full recording**.
-- **[Listen](https://nha6ki.github.io/Nitaoto/listen.html)** — Guess the identity of sound B. **Shuffle B only** keeps A and picks a new B with a similar frequency and loudness profile.
+- **[Home](https://nha6ki.github.io/Nitaoto/)** — Select **Start recording** and allow microphone access. Record for 0.5 to 5 seconds. Select **Stop and search** to finish early. The first search uses the full recording. If a distinct sound stands out, choose **Search this part** to focus on it.
+- **[Listen](https://nha6ki.github.io/Nitaoto/listen.html)** — Guess the identity of sound B. **Shuffle B only** keeps A and cycles through the eight closest sound types without repeats within a round.
 - **[Catalog](https://nha6ki.github.io/Nitaoto/sounds.html)** — Browse by category, search by name, or save favorites. Select **Find similar sounds** to explore three suggestions from different sound types.
 
 ### How to read the scores
 
-Home normally compares audio features extracted by YAMNet. The catalog also uses YAMNet to rank suggestions. When you compare two clips in Catalog or Listen, the displayed score measures how closely their frequency and loudness distributions overlap. That’s why a lower-ranked suggestion can have a higher displayed score.
+Home, Listen and Catalog compare YAMNet features using cosine similarity. We rank the unrounded scores and display one decimal place. A high score indicates similar audio features. It is not the probability of a shared source. If a search fails, retry with the same recording before leaving Home.
 
-If the model is unavailable, Home uses the frequency and loudness comparison instead. Neither score tells you how likely the sounds are to share a source.
-
-[Compare nine search methods](https://nha6ki.github.io/projects/nitaoto/evaluation/) · [Technical notes](TECHNICAL.md) · [Evaluation methods and Python code](EVALUATION.md) · [Results (CSV)](evaluation.csv)
+[Compare three search methods](EVALUATION.md) · [Technical notes](TECHNICAL.md) · [Ranks for the original recordings](evaluation-clean.csv)
 
 ## Privacy and offline use
 
@@ -51,13 +49,16 @@ The web app downloads the model, audio clips, and charts as needed. For offline 
 
 ## Recordings and licenses
 
-The web app and Android v1.0.0 share the same recordings, model, and search index. The catalog covers 14 categories and 77 subcategories, with up to 15 clips per sound type. Before reusing a clip, check its source and license under **Recording details and credits** or in the [full credits and license list](https://github.com/nha6ki/Nitaoto-Android/releases/download/v1.0.0/Nitaoto-Credits.html).
+The web app and Android v1.0.0 share the same recordings and model. The web app uses a revised index and scoring rules. The catalog covers 14 categories and 77 subcategories, with up to 15 clips per sound type. Before reusing a clip, check its source and license under **Recording details and credits** or in the [full credits and license list](https://github.com/nha6ki/Nitaoto-Android/releases/download/v1.0.0/Nitaoto-Credits.html).
 
 ## Run locally
 
-This repository contains the web app source and evaluation data. Use Python 3.10 or later and Node.js 18 or later. No additional packages are required. From the repository root, run the following commands.
+This repository contains the web app source and evaluation data. Use Ubuntu 24.04, libsndfile 1.2.2 (libsndfile1), Python 3.12 and Node.js 20 or newer. Install the pinned packages in a virtual environment. From the repository root, run the following commands.
 
 ```sh
+python3 -m venv .venv
+. .venv/bin/activate
+python3 -m pip install -r requirements.txt
 python3 build_search.py
 node check_search.cjs
 python3 -m http.server 8000 --bind 127.0.0.1 --directory public
@@ -65,6 +66,6 @@ python3 -m http.server 8000 --bind 127.0.0.1 --directory public
 
 Open [the local preview](http://127.0.0.1:8000/). For microphone access, use a loopback address like this one or serve the app over HTTPS.
 
-The build downloads the Android v1.0.0 APK, verifies its SHA-256 checksum, and extracts the shared assets. If you already have the APK, replace the first command with `python3 build_search.py /path/to/Nitaoto-1.0.0.apk`. Both options require internet access to fetch the LiteRT.js runtime. The build regenerates `public/` from the files in `site/` and the downloaded assets.
+The build downloads the Android v1.0.0 APK, verifies its SHA-256 checksum, and rebuilds the catalog from its audio, credits and model. If you already have the APK, replace the build command with `python3 build_search.py /path/to/Nitaoto-1.0.0.apk`. Both options require internet access to fetch the LiteRT.js runtime. The build regenerates `public/` from the files in `site/` and the downloaded assets.
 
 Please report problems in [Issues](https://github.com/nha6ki/Nitaoto/issues). Include your browser, operating system, and steps to reproduce the issue. Reports are public. Leave out recordings and personal information.

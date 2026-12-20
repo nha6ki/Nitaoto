@@ -8,11 +8,10 @@ const comparison=(()=>{
  root.append(loading);loading.hidden=true;
  const panel=document.createElement('div');
  panel.className='vScore';
- panel.innerHTML='<span>音域と強弱の類似度</span><span class="vScale" aria-hidden="true"><i></i></span><span class="vTotal" aria-live="polite"></span>';
+ panel.innerHTML='<span>類似度</span><span class="vScale" aria-hidden="true"><i></i></span><span class="vTotal" aria-live="polite"></span>';
  root.prepend(panel);
- function scorePair(a,b){
-   const total=soundSearch.score(a,b);
-   panel.querySelector('.vTotal').textContent=total+' / 100';
+ function scorePair(total){
+   panel.querySelector('.vTotal').textContent=points(total)+' / 100';
    panel.querySelector('.vScale i').style.width=total+'%';
  }
  let selected=0,records=[],frame=0,playing=null,active=-1,probe=null;
@@ -31,16 +30,16 @@ const comparison=(()=>{
    let html='<div class="vPanel'+(spec?' vSpec':'')+'">';
    records.forEach(([samples,wave,bands,image],i)=>{
      const duration=samples/32000,letter='AB'[i],pct=duration*20;
-     html+='<div class="vTrack"><b>'+letter+'</b>'+(spec?'<div class="vFreq"><span>16k</span><span>1k</span><span>63 Hz</span></div>':'')+
+     html+='<div class="vTrack"><b>'+letter+'</b>'+(spec?'<div class="vFreq"><span>16k</span><span>1k</span><span>62.5 Hz</span></div>':'')+
       '<div class="vPlot" role="slider" tabindex="0" aria-valuemin="0" aria-valuemax="5" aria-valuenow="0" aria-label="'+letter+(language.en?' ':'の')+tr(tabs[selected])+(language.en?', ':'、')+duration.toFixed(2)+tr('秒')+'"><div class="vData" style="width:'+pct+'%">'+
-      (spec?'<img alt="" src="data:image/png;base64,'+image+'">':trace(wave))+
+      (spec?'<div class="vMain"><img alt="" src="data:image/png;base64,'+image+'"></div><div class="vSub"><img alt="" src="data:image/png;base64,'+image+'"></div>':trace(wave))+
       '</div><i class="vPlay" hidden></i><i class="vMark" hidden></i></div></div>'
    });
    html+='<div class="vTicks">'+[0,1,2,3,4,5].map(n=>'<span style="left:'+n*20+'%">'+n+(n===5?tr('秒'):'')+'</span>').join('')+'</div></div>';
    body.innerHTML=html;
    const legend=language.en
-    ? '<span class="vLegend">Soft<i></i>Loud</span>Higher frequencies are at the top. Brighter colors show stronger signals.'
-    : '<span class="vLegend">弱<i></i>強</span>上ほど高い音を示し、強い音ほど明るく映ります。';
+    ? '<span class="vLegend">Soft<i></i>Loud</span>Higher frequencies are at the top. Brighter colors show stronger signals. The strip below shows frequencies under 62.5 Hz.'
+    : '<span class="vLegend">弱<i></i>強</span>上ほど高く、明るいほど強い成分です。下の帯は62.5 Hz未満です。';
    help.innerHTML=(spec?legend:tr('波形の振れ幅は音の強さを表します。'))+'<span class="vReadout"></span>';
    for(const plot of body.querySelectorAll('.vPlot')){
      plot.onkeydown=e=>{
@@ -72,6 +71,7 @@ const comparison=(()=>{
  function drawBands(){
    const bars=[tr('低音'),tr('中音'),tr('高音')].map((title,j)=>{
      const columns=records.map((r,i)=>{
+       if(!r[2])return '<div class="vBar">'+'AB'[i]+' —</div>';
        const v=r[2][j];return '<div class="vBar"><b>'+'AB'[i]+'</b><div><i style="width:'+v+'%"></i></div><strong>'+v+'%</strong></div>'
      }).join('');
      return '<section class="vGroup"><h3>'+title+'</h3>'+columns+'</section>'
@@ -96,14 +96,13 @@ const comparison=(()=>{
    tick()
  }
  // Fetch only the two relevant chunks. Ignore a response after another pair was picked.
- const chunks=new Map();
+ const chunks=new Map(),hashes=__PLOTS__;
  let request=0;
  function fetchTrace(id){
    const key=id.slice(-2).padStart(2,'0');
    if(!chunks.has(key)){
-     const task=fetch('plots/'+key+'.json?v=android100').then(res=>{
-       if(!res.ok)throw Error(res.status);
-       return res.json();
+     const task=checkedBytes(pack+'/plots/'+key+'.json',hashes[key]).then(bytes=>{
+       return JSON.parse(new TextDecoder().decode(bytes));
      }).catch(err=>{chunks.delete(key);throw err});
      chunks.set(key,task);
      if(chunks.size>12)chunks.delete(chunks.keys().next().value)
@@ -120,16 +119,16 @@ const comparison=(()=>{
    loading.hidden=false;
    loading.textContent=tr('グラフを読み込んでいます…');
    try{
-     const next=await Promise.all([recording||fetchTrace(a),fetchTrace(b)]);
+     const [first,second,total]=await Promise.all([recording||fetchTrace(a),fetchTrace(b),recording?null:soundSearch.score(a,b)]);
      if(token!==request)return;
-     records=next;loading.hidden=true;
+     records=[first,second];loading.hidden=true;
      for(const el of [panel,choices,body,help])el.hidden=false;
      panel.hidden=!!recording;
-     if(!recording)scorePair(a,b);
+     if(!recording)scorePair(total);
      render();cursor()
    }catch(err){
      if(token!==request)return;
-     loading.textContent=tr('グラフを読み込めませんでした。');
+     loading.textContent=tr('比較データを読み込めませんでした。再試行しても直らない場合はページを再読み込みしてください。');
      const retry=document.createElement('button');retry.textContent=tr('再読み込み');
      retry.onclick=()=>pair(a,b,recording);loading.append(retry)
    }
@@ -141,7 +140,7 @@ const comparison=(()=>{
  document.addEventListener('languagechange',()=>{
    if(!loading.hidden&&loading.firstChild){
      const retry=loading.querySelector('button');
-     loading.firstChild.data=retry?tr('グラフを読み込めませんでした。'):tr('グラフを読み込んでいます…');
+     loading.firstChild.data=retry?tr('比較データを読み込めませんでした。再試行しても直らない場合はページを再読み込みしてください。'):tr('グラフを読み込んでいます…');
      if(retry)retry.textContent=tr('再読み込み');
    }
    render();

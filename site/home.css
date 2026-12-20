@@ -21,7 +21,7 @@
 .extras{border-top:1px solid var(--line);padding-block:20px 26px}
 .extras h2{font-size:1.2rem;margin-bottom:14px}
 .quick{display:grid;grid-template-columns:1.45fr 1fr 1fr;gap:14px}
-.quick a,.controls button,#show{border-radius:32px;min-height:52px}
+.quick a,.controls button,#again{border-radius:32px;min-height:52px}
 .quick a span:not(#resume span){font-weight:500;font-variant-numeric:tabular-nums}
 #resume{background:var(--selected);color:var(--ink);border-color:transparent}
 #resume:hover{border-color:var(--brand)}
@@ -55,15 +55,13 @@
 .controls{display:flex;gap:10px;margin:14px 0 18px}
 .controls button{flex:1;padding:6px}
 .controls #save{flex:1.55}
-#show{width:100%;margin-top:12px}
+#again{width:100%;margin-top:12px}
 #ranking{display:grid;gap:6px;margin:9px 0}
 #ranking button{display:grid;grid-template-columns:24px 1fr auto;text-align:left;background:var(--tint);border:1px solid transparent;min-height:48px;border-radius:12px}
 #ranking button:hover{border-color:var(--brand)}
 #ranking button[aria-pressed=true]{background:var(--brand);color:var(--on)}
 #ranking span{font-weight:500;font-variant-numeric:tabular-nums}
 #ranking strong{overflow-wrap:anywhere}
-#noiseOption{min-height:44px;display:flex;align-items:center;gap:8px;cursor:pointer}
-#noise{width:19px;height:19px;margin:0}
 #graphs #comparison{margin-top:0}
 #details{border-top:1px solid var(--line);margin-top:18px}
 @media(max-width:800px){
@@ -95,3 +93,4 @@
 }
 
 @media(max-width:340px){.hero{padding-inline:16px}.hero h1{font-size:1.25rem}}
+#interval{flex-wrap:wrap;gap:8px}#interval span{font-size:.88rem}#interval button{min-height:48px}
