@@ -1,6 +1,21 @@
 const shelf=(()=>{
  const available=new Set(__IDS__);
  const visible=id=>available.has(id);
+ // Home and Listen share this tab's pair. Home does not load the full catalog.
+ const pairKey='nt-pair-v4';
+ function listeningPair(){
+  try{
+   const v=JSON.parse(sessionStorage.getItem(pairKey));
+   if(v?.pack!==pack||!Array.isArray(v.ids)||v.ids.length!==2)return null;
+   const [a,b]=v.ids,used=v.recent;
+   if(!visible(a)||!Array.isArray(used)||used.length>8||!used.length||used.at(-1)!==b)return null;
+   if(used.includes(a)||new Set(used).size!==used.length||!used.every(visible))return null;
+   return v;
+  }catch{return null}
+ }
+ function saveListeningPair(ids,recent){
+  try{sessionStorage.setItem(pairKey,JSON.stringify({pack,ids,recent}))}catch{}
+ }
  const names=['自動','ライト','ダーク'], device=matchMedia('(prefers-color-scheme: dark)');
  let state={saved:[],recent:[],logging:true,mode:0},persistent=true;
  const ids=a=>Array.isArray(a)?[...new Set(a.filter(v=>typeof v==='string'&&/^(wm|fs|np|soc)\d+$/.test(v)))]:[];
@@ -45,7 +60,7 @@ const shelf=(()=>{
  function sync(){if(persistent)load();paint();document.dispatchEvent(new Event('shelf-sync'))}
  window.addEventListener('storage',e=>{if(e.key==='nitaoto_shelf_v1')sync()});
  window.addEventListener('pageshow',e=>{if(e.persisted)sync()});
- return {available:visible,get data(){return {...state,saved:state.saved.filter(visible),recent:state.recent.filter(visible)}},toggle:id=>change(s=>s.saved=s.saved.includes(id)?s.saved.filter(x=>x!==id):[id,...s.saved]),
+ return {available:visible,listeningPair,saveListeningPair,get data(){return {...state,saved:state.saved.filter(visible),recent:state.recent.filter(visible)}},toggle:id=>change(s=>s.saved=s.saved.includes(id)?s.saved.filter(x=>x!==id):[id,...s.saved]),
  heard:id=>{if(state.logging)change(s=>{if(s.logging)s.recent=[id,...s.recent.filter(x=>x!==id)].slice(0,30)})},
  clear:()=>change(s=>s.recent=[]),record:v=>change(s=>s.logging=v)}
 })();

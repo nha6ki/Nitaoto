@@ -119,21 +119,15 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden)stop()});
 
 // Only retain catalog IDs within this tab. Never restore audio or a revealed answer.
 function rememberPairs(){
- try{
-  sessionStorage.setItem('nt-pair-v4',JSON.stringify({pack,ids:clips.map(s=>s.clip_id),recent:recentB}))
- }catch{}
+ shelf.saveListeningPair(clips.map(s=>s.clip_id),recentB)
 }
 function resumePair(){
- try{
-  sessionStorage.removeItem('nt-set-v3');
-  const v=JSON.parse(sessionStorage.getItem('nt-pair-v4'));
-  if(v?.pack!==pack||!Array.isArray(v.ids)||v.ids.length!==2)return;
-  const [a,b]=v.ids.map(id=>typeof id==='string'&&Object.hasOwn(pool,id)?pool[id]:null);
-  if(!a||!b||!a.near.includes(b.clip_id))return;
-  const used=v.recent;
-  if(!Array.isArray(used)||used.at(-1)!==b.clip_id||new Set(used).size!==used.length||!used.every(id=>a.near.includes(id)))return;
-  clips=[a,b];recentB=used
- }catch{}
+ try{sessionStorage.removeItem('nt-set-v3')}catch{}
+ const v=shelf.listeningPair();
+ if(!v)return;
+ const [a,b]=v.ids.map(id=>pool[id]);
+ if(!v.recent.every(id=>a.near.includes(id)))return;
+ clips=[a,b];recentB=v.recent
 }
 document.addEventListener('languagechange',()=>{
  by('notice').textContent='';

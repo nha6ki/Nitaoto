@@ -1,10 +1,6 @@
 function progress(){
  const action=document.querySelector('#resume span');
- try{
-  const v=JSON.parse(sessionStorage.getItem('nt-set-v3'));
-  const resume=v?.pack===pack&&(!v.ids||v.ids.every(id=>id===null||shelf.available(id)))&&(v.index>0||v.ids)&&v.index>=0&&v.index<6;
-  action.textContent=resume?tr('続きから聴く'):tr('聴き比べを始める');
- }catch{}
+ action.textContent=shelf.listeningPair()?tr('続きから聴く'):tr('聴き比べを始める');
  for(const k of ['saved','recent'])document.getElementById(k+'Count').textContent=shelf.data[k].length;
 }
 progress();window.addEventListener('pageshow',progress)
