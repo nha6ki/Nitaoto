@@ -45,7 +45,7 @@ Home, Listen and Catalog compare YAMNet features using cosine similarity. We ran
 
 Your browser analyzes microphone audio locally. Nitaoto never uploads your recording or its extracted features and never saves the recording to a file. Clearing the recording, recording again, or leaving Home discards it.
 
-Your browser stores preferences, favorites, and the IDs of up to 30 catalog clips you’ve played to the end. You can turn off history or clear it without losing your favorites. [Manage history](https://nha6ki.github.io/Nitaoto/sounds.html#recent)
+Your browser saves your preferences and favorites. History stores the IDs of up to 30 catalog clips you played to the end on Home or in Catalog. Playing a clip in Listen does not add it to History. You can turn off history or clear it without losing your favorites. [Manage history](https://nha6ki.github.io/Nitaoto/sounds.html#recent)
 
 The web app downloads the model, audio clips, and charts as needed. For offline use, install [Nitaoto for Android](https://github.com/nha6ki/Nitaoto-Android). The Android app follows your device’s language preferences automatically.
 
