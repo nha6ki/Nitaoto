@@ -50,7 +50,7 @@ article{overflow-wrap:anywhere;scroll-margin-top:8px}
 #play:enabled:hover{filter:brightness(1.08)}
 #empty{padding:48px 12px;text-align:center}#recover{margin-top:16px}.grid:has(#detail[hidden]){display:block}.grid:has(#detail[hidden]) .panel{display:none}
 dialog{width:min(550px,calc(100% - 24px));border-radius:26px;border:1px solid var(--line);background:var(--panel);padding:24px;color:var(--ink);max-height:92dvh;overscroll-behavior:contain;overflow-wrap:anywhere}dialog::backdrop{background:#001e1dc4;backdrop-filter:blur(4px)}
-#reveal,#jump,#keepB{width:100%}#creditB p{margin:12px 0}
+#jump,#keepB{width:100%}#creditB p{margin:12px 0}
 
 #mobileResults{display:none}
 .listtop{scroll-margin-top:12px}
@@ -113,11 +113,11 @@ footer details{border-top:0}
 #opts button{border:none;background:var(--tint);color:var(--hint);border-radius:12px;padding:5px 2px}
 #opts button[aria-pressed=true]{color:var(--on);background:var(--brand)}
 #ab{margin:12px 0}
-#listen .pairActions button{min-height:48px}
+#listen .pairActions{grid-template-columns:repeat(2,minmax(0,1fr))}
+#listen .pairActions button{min-height:48px;min-width:0;font-size:.875rem;padding-inline:10px}
+#detailmsg:empty{display:none}
+#detailmsg{margin-top:7px;overflow-wrap:anywhere}
 #playbar{margin-top:10px;height:4px}
-.answer{display:flex;align-items:center;gap:10px;justify-content:space-between}
-#detailmsg{text-align:left}#detailmsg:empty,.answer:has(#detailmsg:empty):has(#keepB[hidden]){display:none}
-#keepB{width:auto;flex:none;font-size:.875rem;padding-inline:10px;margin-top:4px}
 #pairSources{border-top:1px solid var(--line)}
 #listen #comparison{margin:9px 0 0}
 @media(max-width:760px){
@@ -125,12 +125,9 @@ footer details{border-top:0}
  #listen{width:calc(100% - 16px);max-width:100%;padding:0 14px 16px;max-height:calc(100dvh - 20px);scroll-padding-top:64px}
  .dialogHead{padding:8px 0}
  #ab{gap:9px;margin:10px 0}
- #listen .pairActions{gap:9px}
- .answer{flex-wrap:wrap;gap:0}
- #detailmsg{margin:7px 0 0}#keepB{margin-top:7px}
+ #listen .pairActions{gap:8px;grid-template-columns:1fr}
 }
 #catalogLoading{padding:36px 12px;text-align:center}
-#listen .answer{overflow-wrap:anywhere}
 footer details h3{font-size:1rem;color:var(--ink);margin:1.15em 0 .35em}
 #recordArt,.listIcon,#items [aria-pressed=true] .listIcon{display:grid;place-items:center;background:#e5f4ec;border-radius:50%;flex:none}
 #recordArt{width:90px;height:90px}

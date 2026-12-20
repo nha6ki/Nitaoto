@@ -275,27 +275,29 @@ $('query').oninput=changedFilters;$('family').onchange=changedFilters;$('new').o
 document.addEventListener('visibilitychange',()=>{if(document.hidden)player.pause()});
 
 const modal=$('listen');
-let origin,dest,idx,seen=[false,false],openB=false,tune=null,side=-1;
+let origin,dest,idx,seen=[false,false],tune=null,side=-1;
 function halt(){comparison.watch(null,-1);if(tune){tune.onended=tune.onerror=tune.ontimeupdate=null;tune.pause();playback.release(tune)}tune=null;side=-1;$('playbar').value=0}
 function paint(keepMessage=false){
 
- $('keepB').hidden=!openB;if(openB)favState($('keepB'),dest);
- for(let i=0;i<2;i++){const b=$(i?'pb':'pa');b.innerHTML='<i class="picture" aria-hidden="true">'+soundArt(i?(openB?dest.label_id:'hidden'):origin.label_id)+'</i><span>'+icon(side===i?'stop':'play')+'</span>';const title=document.createElement('strong');title.textContent=(i?'B　':'A　')+(i?(openB?soundName(dest):tr('何の音？')):soundName(origin));b.append(title);let x=document.createElement('small');x.textContent=side===i?tr('停止'):seen[i]?tr('もう一度'):tr('再生');b.append(x)}
- $('reveal').hidden=openB;$('jump').hidden=$('creditB').hidden=!openB;
- $('pairSources').hidden=!openB;
- if(!openB)$('pairSources').open=false;
+ favState($('keepB'),dest);
+ [origin,dest].forEach((record,i)=>{
+  const b=$(i?'pb':'pa');
+  b.innerHTML='<i class="picture" aria-hidden="true">'+soundArt(record.label_id)+'</i><span>'+icon(side===i?'stop':'play')+'</span>';
+  const title=document.createElement('strong'),state=document.createElement('small');
+  title.textContent=(i?'B　':'A　')+soundName(record);
+  state.textContent=side===i?tr('停止'):seen[i]?tr('もう一度'):tr('再生');
+  b.append(title,state)
+ });
  if(!keepMessage)$('detailmsg').textContent='';
- $('creditB').replaceChildren()
- if(openB)$('creditB').append(credit(origin,'A　'),credit(dest,'B　'));
+ $('creditB').replaceChildren(credit(origin,'A　'),credit(dest,'B　'));
 }
 function matchesOf(r){return r.near.slice(0,3)}
-function pick(n){halt();idx=n;dest=lookupClip.get(matchesOf(origin)[n]);comparison.pair(origin.clip_id,dest.clip_id);openB=false;seen[1]=false;$('opts').replaceChildren();matchesOf(origin).forEach((_,i)=>{let b=document.createElement('button');b.textContent=tr('候補')+' '+(i+1);b.setAttribute('aria-label',tr('候補')+' '+(i+1));b.setAttribute('aria-pressed',String(i===idx));b.onclick=()=>{if(i!==idx){pick(i);$('opts').children[i].focus({preventScroll:true})}};$('opts').append(b)});paint()}
+function pick(n){halt();idx=n;dest=lookupClip.get(matchesOf(origin)[n]);comparison.pair(origin.clip_id,dest.clip_id);$('pairSources').open=false;seen[1]=false;$('opts').replaceChildren();matchesOf(origin).forEach((_,i)=>{let b=document.createElement('button');b.textContent=tr('候補')+' '+(i+1);b.setAttribute('aria-label',tr('候補')+' '+(i+1));b.setAttribute('aria-pressed',String(i===idx));b.onclick=()=>{if(i!==idx){pick(i);$('opts').children[i].focus({preventScroll:true})}};$('opts').append(b)});paint()}
 function explore(r){player.pause();seen=[false,false];origin=r;pick(0);if(!modal.open)modal.showModal();else $('opts').firstElementChild.focus({preventScroll:true});modal.scrollTop=0}
 
-$('keepB').onclick=()=>{if(openB){shelf.toggle(dest.clip_id);paint()}};
-function playSide(i){const before=side;halt();if(i===before){paint();return}side=i;const a=new Audio((i?dest:origin).src);tune=a;comparison.watch(a,i);paint();a.ontimeupdate=()=>{$('playbar').value=a.currentTime/(a.duration||Number((i?dest:origin).seconds))||0};a.onended=()=>{if(tune===a){seen[i]=true;if(i===0||openB)shelf.heard((i?dest:origin).clip_id);halt();paint();}};playback.play(a,volumeFor(i?dest:origin)).catch(()=>{if(tune===a){halt();paint();$('detailmsg').textContent=tr('音を再生できませんでした。通信状態を確認して、もう一度お試しください。')}})}
+$('keepB').onclick=()=>{shelf.toggle(dest.clip_id);paint()};
+function playSide(i){const before=side;halt();if(i===before){paint();return}side=i;const a=new Audio((i?dest:origin).src);tune=a;comparison.watch(a,i);paint();a.ontimeupdate=()=>{$('playbar').value=a.currentTime/(a.duration||Number((i?dest:origin).seconds))||0};a.onended=()=>{if(tune===a){seen[i]=true;shelf.heard((i?dest:origin).clip_id);halt();paint();}};playback.play(a,volumeFor(i?dest:origin)).catch(()=>{if(tune===a){halt();paint();$('detailmsg').textContent=tr('音を再生できませんでした。通信状態を確認して、もう一度お試しください。')}})}
 $('explore').onclick=()=>explore(cur);$('pa').onclick=()=>playSide(0);$('pb').onclick=()=>playSide(1);
-$('reveal').onclick=()=>{if(openB)return;halt();openB=true;if(seen[1])shelf.heard(dest.clip_id);paint();$('jump').focus({preventScroll:true})};
 $('jump').onclick=()=>explore(dest);$('close').onclick=()=>modal.close();modal.onclose=()=>{halt();if(section!=='all')filter();else update()};
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&modal.open){halt();paint()}})
 function route(){

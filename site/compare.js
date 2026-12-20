@@ -61,7 +61,8 @@ const comparison=(()=>{
  function mark(){
    const label=help.querySelector('.vReadout');
    if(!label)return;
-   label.textContent=probe===null?tr('グラフを押すと、同じ位置に線が出ます。'):(probe*5).toFixed(2)+tr('秒 · 同じ位置を押すと線が消えます。');
+   label.hidden=probe===null;
+   label.textContent=probe===null?'':(probe*5).toFixed(2)+tr('秒 · 同じ位置を押すと線が消えます。');
    body.querySelectorAll('.vPlot').forEach(p=>{
      p.setAttribute('aria-valuenow',((probe??0)*5).toFixed(2));
      p.setAttribute('aria-valuetext',probe===null?tr('位置を選んでいません。左右の矢印キーで移動できます。'):(probe*5).toFixed(2)+tr('秒。Deleteキーで線を消せます。'))

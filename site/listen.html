@@ -4,15 +4,11 @@
 <title>聴き比べ · Nitaoto</title><link rel="stylesheet" href="common.css"><link rel="stylesheet" href="compare.css">
 <link rel="stylesheet" href="listen.css"></head><body data-page="1"><header class="bar"></header>
 <script src="sound-art.js"></script><script src="language.js"></script><script src="features.js"></script><script src="playback.js"></script><script src="ui.js"></script><script src="shelf.js"></script><main tabindex="-1" id="main"><section class="sheet"><h1 class="sr-only">聴き比べ</h1>
-<div class="pairHead">
- <div class="selectA"><label for="chooseA">Aを選ぶ</label><span class="select"><select id="chooseA"></select></span></div>
-<div class="pairNav"><button id="prev" disabled>前の組へ</button><button id="shuffle" aria-label="ペアをシャッフル" title="AとBの両方を入れ替える"><span>ペアをシャッフル</span></button></div></div>
-<p id="prompt" class="muted">AとBを聴いて、Bが何の音か当ててみよう。</p>
+<div class="pairNav"><button id="prev" disabled>前の組へ</button><button id="shuffle" aria-label="ペアをシャッフル" title="AとBの両方を入れ替える"><span>ペアをシャッフル</span></button></div>
 <span class="sr-only" id="notice" role="status"></span>
 
 <div id="sounds" class="sounds"></div>
-<div class="pairActions"><button id="reveal" class="primary">Bの正体を見る</button><button id="shuffleB" type="button" aria-label="Bだけシャッフル" aria-describedby="shuffleHint" title="Aを固定して、似た音からBを選び直す">Bだけシャッフル</button></div>
-<p id="shuffleHint" class="muted">Aはそのままに、近い音を上位8種類から重複なく選びます。</p>
+<div class="pairActions"><button id="reveal" class="primary">Bの正体を見る</button><button id="shuffleB" type="button" aria-label="Bだけシャッフル" title="Aを固定して、似た音からBを選び直す">Bだけシャッフル</button></div>
 <div id="error" role="alert"></div><div id="comparison" role="region" aria-label="音の比較"></div>
 
 <div id="credits"></div></section>

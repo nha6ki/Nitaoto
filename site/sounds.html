@@ -39,9 +39,8 @@
 <p>短い音が目立つときは「目立つ部分で探す」でその部分を検索できます。「録音全体に戻す」で元の結果に戻れます。</p>
 <p>検索に失敗したときは、ホームを離れる前に同じ録音で再検索できます。</p>
 <h3>音の一覧と聴き比べ</h3>
-<p>「似た音を探す」では、音の特徴を捉えるモデル「YAMNet」を使い、Aに近い音を3種類選びます。Aと同じ種類の音や、録音者名が同じ音は除きます。</p>
+<p>「似た音を探す」では、音の特徴を捉えるモデル「YAMNet」を使い、Aに近い音を3種類選びます。</p>
 <p>ホームと同じYAMNetの特徴を使います。点数は音の特徴の近さを表します。同じ音源である確率は示しません。</p>
-<p>「Bだけシャッフル」では、Aに近い上位8種類を一巡するまで、同じ種類を出さずにBを入れ替えます。</p>
 <h3>グラフの見方</h3>
 <dl class="chartGuide">
 <dt>波形</dt>
@@ -66,7 +65,7 @@
 </dl>
 </details>
 <h3 id="sourceHeading" tabindex="-1">録音の出典と利用条件</h3>
-<p>Web版とAndroid版1.0.0は、同じ__COUNT__を使用しています。「録音情報と出典」から原題、録音者、配布ページ、利用条件を確認できます。「聴き比べ」では「Bの正体を見る」を押すと、両方の出典が表示されます。</p>
+<p>Web版とAndroid版1.0.0は、同じ__COUNT__を使用しています。「録音情報と出典」から原題、録音者、配布ページ、利用条件を確認できます。</p>
 <p>録音には、CC0、CC BY 3.0、CC BY 4.0、パブリックドメインのものがあります。再利用する際は、録音ごとの利用条件や補足をご確認ください。</p>
 <p>聴き比べやすいように録音の一部を切り出し、音量を調整してモノラルのOgg形式に変換しています。再生時には、録音ごとの音量差を抑えるため、−24&nbsp;LUFSを目安に音量を調整します。</p>
 <ul>
@@ -80,15 +79,15 @@
 <h3>このブラウザに保存する情報</h3>
 <p>マイクの音声とその特徴量は端末内で処理し、外部には送信しません。録音を消す、録り直す、またはホームから別のページへ移動すると破棄します。検索用データや候補の音源、グラフの読み込みには通信が必要です。</p>
 <p id="storeHint">お気に入りと探索履歴のほか、言語、配色と「履歴を残す」の設定を保存します。</p>
-<p>「音の一覧」とホームの録音検索で最後まで聴いた収録音は、新しい順に30件まで履歴に残ります。「似た音を探す」で再生したBは、最後まで聴いて正体を確認したときだけ履歴に残ります。</p>
+<p>「音の一覧」とホームの録音検索で最後まで聴いた収録音は、新しい順に30件まで履歴に残ります。</p>
 <p>「探索履歴」で「履歴を残す」をオフにすると、以後の再生は記録されません。「履歴を消去」を押しても、お気に入りは残ります。</p>
 <h3>「聴き比べ」の再開</h3>
 <p>同じタブで「聴き比べ」に戻ると、最後に開いた組から再開できます。組み合わせと「Bだけシャッフル」の直近の候補は、このタブを開いている間だけ保存します。「聴き比べ」ページでの再生は履歴に残りません。</p>
 </details></footer></div>
 </main><dialog id="listen" aria-labelledby="similarTitle"><div class="row dialogHead"><h2 id="similarTitle">似た音を聴き比べる</h2><button class="language" type="button"></button><button id="close" aria-label="閉じる" data-icon="close"></button></div>
 <details class="method"><summary>候補の選び方<span id="currentMethod">YAMNet</span></summary>
-<p class="muted">YAMNetでAに近い上位3種類を表示します。Aと同じ種類か、録音者名が同じ音は除きます。</p>
+<p class="muted">YAMNetでAに近い上位3種類を表示します。</p>
 </details><div id="opts" role="group" aria-label="Bの候補"></div>
 <div id="ab"><button id="pa"></button><button id="pb" aria-live="polite"></button></div>
-<div class="pairActions"><button id="reveal" class="dark">Bの正体を見る</button><button id="jump" class="dark" hidden>Bに似た音を探す</button></div><progress id="playbar" aria-label="再生位置" value="0" max="1"></progress>
-<div class="answer"><div id="detailmsg" role="status" class="muted"></div><button id="keepB" hidden></button></div><div id="comparison" role="region" aria-label="音の比較"></div><details id="pairSources" hidden><summary>録音情報と出典</summary><div id="creditB"></div></details></dialog><script src="catalog.js"></script><script src="search.js"></script><script src="compare.js"></script><script src="sounds.js"></script></body></html>
+<div class="pairActions"><button id="jump" class="dark">Bに似た音を探す</button><button id="keepB"></button></div><progress id="playbar" aria-label="再生位置" value="0" max="1"></progress>
+<div id="detailmsg" role="status" class="muted"></div><div id="comparison" role="region" aria-label="音の比較"></div><details id="pairSources"><summary>録音情報と出典</summary><div id="creditB"></div></details></dialog><script src="catalog.js"></script><script src="search.js"></script><script src="compare.js"></script><script src="sounds.js"></script></body></html>

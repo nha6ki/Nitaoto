@@ -1,33 +1,19 @@
 main{max-width:784px}
-.pairHead,.pairNav,.selectA{display:flex;align-items:center;gap:10px}
-.pairHead{flex-wrap:wrap;justify-content:space-between;margin-bottom:12px}
+.pairNav{display:flex;align-items:center;justify-content:flex-end;flex-wrap:wrap;gap:10px;margin-bottom:12px}
+#prev{margin-right:auto}
 .pairNav button{font-size:.875rem;color:var(--brand);padding-inline:14px}
 #prev:disabled{display:none}
-.selectA{flex:1;min-width:0;color:var(--brand);font-weight:600;white-space:nowrap}
-.selectA .select{flex:1;min-width:0}
-#chooseA{text-overflow:ellipsis;border-radius:12px}
-#prompt{margin-bottom:10px}
 .sheet .pairActions{margin-top:12px;grid-template-columns:1fr 1fr}
 #shuffleB{color:var(--brand)}
-#shuffleHint{margin-top:7px;font-size:.84rem;text-align:right;line-height:1.45}
 #shuffleB:active{background:var(--selected)}
 #credits:not(:empty){margin-top:17px;font-size:.875rem;color:var(--hint);overflow-wrap:anywhere}
 #error:not(:empty){margin-top:10px}
 @media(max-width:650px){
- .pairHead{gap:4px;margin-bottom:8px}
- .pairNav{gap:5px}
+ .pairNav{gap:5px;margin-bottom:8px}
  .pairNav button{font-size:.8125rem;padding:5px 10px}
- .selectA{position:relative;min-height:44px;flex:none;gap:5px;font-size:.875rem;padding-inline:4px}
- .selectA:after{content:"";border:4px solid transparent;border-top-color:currentColor;margin-top:5px}
- .selectA:focus-within{outline:3px solid #4089e4;border-radius:8px}
- .selectA .select{position:absolute;inset:0;opacity:0}
- #chooseA{height:100%;padding:0}
  .sheet .pairActions{grid-template-columns:1fr;margin-top:8px}
  .sheet .pairActions button{min-height:48px;font-size:.875rem}
- #prompt,#shuffleHint{font-size:.8125rem;text-align:left;margin:0 0 8px;line-height:1.4}
- #shuffleHint{margin:9px 0 0}
 }
 @media(max-width:350px){
  .pairNav button{padding-inline:7px;font-size:.78rem}
- .selectA{font-size:.8rem}
 }
