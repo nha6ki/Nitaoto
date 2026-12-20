@@ -5,7 +5,7 @@
 <meta name="description" content="身近な音を最長5秒録音して、似た音を探してみよう。波形やスペクトログラムを見ながら、録音した音と候補を聴き比べられます。">
 <link rel="stylesheet" href="common.css"><link rel="stylesheet" href="compare.css"><link rel="stylesheet" href="home.css">
 </head><body data-page="0"><header class="bar"></header>
-<script src="language.js"></script><script src="ui.js"></script><script src="shelf.js"></script>
+<script src="language.js"></script><script src="features.js"></script><script src="playback.js"></script><script src="ui.js"></script><script src="shelf.js"></script>
 <main tabindex="-1" id="main">
 <div id="home">
 <section class="hero">
@@ -31,21 +31,19 @@
 <section id="results" hidden>
  <div class="between resultHead"><h1 id="heading" tabindex="-1">似ている音</h1><button id="discard">録音を消す</button></div>
  <div id="interval" class="between" hidden><span></span><button id="switch"></button></div>
- <p class="note" id="fallback" hidden>AI検索を利用できなかったため、音域と強弱の近い音を表示しています。</p>
- <p class="note" id="warning" role="status" hidden></p>
+ <p class="note" id="notice" role="alert" hidden></p>
  <div class="columns">
  <div>
   <div id="score" class="between" aria-live="polite"><span></span><strong></strong></div>
   <button class="sample" id="mic"><i></i><b>A</b><strong>録音した音</strong><span>再生</span><em></em></button>
   <button class="sample" id="match"><i></i><b>B</b><strong></strong><span>再生</span><em></em></button>
   <p id="playError" role="alert" hidden>再生できませんでした。ブラウザと通信状態をご確認ください。</p>
-  <button id="show" class="primary" hidden>参考候補を見る</button>
+  <button id="again" class="primary" hidden>同じ録音で再検索</button>
   <div class="controls"><button id="save"></button><button id="retry">録り直す</button></div>
   <div id="picks">
    <p class="muted">候補を選ぶと、Bが切り替わります。</p>
    <div id="ranking" role="group" aria-label="似ている音の候補"></div>
-   <label id="noiseOption"><input id="noise" type="checkbox" checked>周囲の雑音を考慮する</label>
-   <p class="muted" id="scoreGuide"></p>
+   <p class="muted" id="scoreGuide">点数は音の特徴の近さを表します。同じ音源である確率は示しません。</p>
   </div>
  </div>
  <div id="graphs">

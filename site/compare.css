@@ -101,3 +101,11 @@ html:lang(en) .vChoices{grid-template-columns:1.15fr 1.55fr .85fr}
 @container(max-width:310px){
  html:lang(en) #comparison .vChoices button{font-size:.8rem}
 }
+/* Keep the low-frequency strip distinct from the logarithmic scale above it. */
+.vSpec .vFreq{height:calc(var(--height) - 12px);align-self:flex-start;white-space:nowrap;font-size:10px}
+.vMain,.vSub{overflow:hidden}
+.vMain{height:calc(100% - 12px)}
+.vMain img{height:102.083333%}
+.vSub{height:9px;margin-top:3px}
+.vSub img{height:4900%;transform:translateY(-97.959184%);image-rendering:pixelated}
+.vSpec .vData{background:#a7bfbf}
