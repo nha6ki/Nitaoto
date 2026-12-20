@@ -98,7 +98,7 @@ const englishText = Object.freeze({
   "周波数の分析": "Frequency analysis",
   "スペクトログラムの色": "Spectrogram colors",
   "録音の出典と利用条件": "Sources and terms of use",
-  "Web版とAndroid版1.0.0は、同じ__COUNT__を使用しています。「録音情報と出典」から原題、録音者、配布ページ、利用条件を確認できます。": "The web app and Android version 1.0.0 share 2,594 recordings across 1,530 sound types. Open “Recording details and credits” to see the original title, creator, source and terms.",
+  "Web版とAndroid版は、同じ__COUNT__を使用しています。「録音情報と出典」から原題、録音者、配布ページ、利用条件を確認できます。": "The web and Android apps share 2,594 recordings across 1,530 sound types. Open “Recording details and credits” to see the original title, creator, source and terms.",
   "録音には、CC0、CC BY 3.0、CC BY 4.0、パブリックドメインのものがあります。再利用する際は、録音ごとの利用条件や補足をご確認ください。": "The collection includes CC0, CC BY 3.0, CC BY 4.0 and public domain recordings. Check each clip’s terms and notes before reuse.",
   "聴き比べやすいように録音の一部を切り出し、音量を調整してモノラルのOgg形式に変換しています。再生時には、録音ごとの音量差を抑えるため、−24 LUFSを目安に音量を調整します。": "We trim clips, adjust their levels and convert them to mono Ogg audio. Playback targets −24 LUFS to reduce differences in loudness.",
   "（Work With Soundsを含む）": " (including Work With Sounds)",
