@@ -1,3 +1,4 @@
 /public/
 *.apk
 __pycache__/
+.venv/
