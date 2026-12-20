@@ -8,7 +8,7 @@
 
 ## マイクを使わずに試す
 
-[雨の録音](https://nha6ki.github.io/Nitaoto/sounds.html#clip-fs270918)を開き、「似た音を探す」から「候補 2」を選びます。「雨」と「竹林のざわめき」を再生して聴き比べてみてください。
+[雨の録音](https://nha6ki.github.io/Nitaoto/sounds.html#clip-fs270918)を開き、「似た音を探す」から「2位」を選びます。「雨」と「竹林のざわめき」を再生して聴き比べてみてください。
 
 <details>
 <summary>スペクトログラムを見比べる</summary>

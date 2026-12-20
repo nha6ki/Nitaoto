@@ -13,7 +13,7 @@ The web app opens in Japanese on your first visit. Select **English** in the hea
 ## Try it without a microphone
 
 1. Open [Rainfall](https://nha6ki.github.io/Nitaoto/sounds.html#clip-fs270918) and select **English** if needed.
-2. Choose **Find similar sounds**, then **Match 2**.
+2. Choose **Find similar sounds**, then **Rank 2**.
 3. Play **Rainfall** and **Bamboo forest** to hear how they compare.
 
 <details>
