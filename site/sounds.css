@@ -13,7 +13,7 @@
 #sources,#toList{border:none;color:var(--brand);padding:5px 8px;font-size:.875rem}
 #sources:hover,#toList:hover{text-decoration:underline}
 #sourceHeading{scroll-margin-top:16px}
-#filterBox,#historyTools{display:flex;align-items:center;gap:20px;flex-wrap:wrap;margin:0 0 18px}#filterBox label,#historyTools label{min-height:44px;display:flex;gap:6px;align-items:center;cursor:pointer}input[type=checkbox]{width:18px;height:18px}#filterBox .select{width:32%}
+#filterBox,#historyTools{display:flex;align-items:center;gap:20px;flex-wrap:wrap;margin:0 0 18px}#historyTools label{min-height:44px;display:flex;gap:6px;align-items:center;cursor:pointer}input[type=checkbox]{width:18px;height:18px}#filterBox .select{flex:1;min-width:0}
 .grid{display:grid;grid-template-columns:minmax(0, .92fr) minmax(0, 1.24fr);gap:22px;align-items:start}
 .panel{overflow:hidden}.listtop{padding:12px 14px;border-bottom:1px solid var(--line)}#items{max-height:500px;overflow:auto;scrollbar-width:thin;scrollbar-color:var(--line) transparent;overscroll-behavior:contain;padding:6px}
 #items:empty{display:none}#items button{width:100%;border:0;justify-content:flex-start;gap:13px;text-align:left;min-height:70px;padding:11px 13px;border-radius:14px;font-weight:400}
@@ -84,7 +84,7 @@ dialog{width:min(550px,calc(100% - 24px));border-radius:26px;border:1px solid va
  #items{overscroll-behavior-y:auto}
  #items button{min-height:60px;padding:8px 10px}
  .listtop{padding:11px 10px;border-top:1px solid var(--line)}
- #filterBox,#historyTools{gap:4px 12px;margin-bottom:10px}#filterBox .select{width:100%}#filterBox button{padding:6px 9px;font-size:.875rem}
+ #filterBox,#historyTools{gap:4px 12px;margin-bottom:10px}#filterBox button{padding:6px 9px;font-size:.875rem}
 
 }
 @media(max-width:375px){
@@ -167,3 +167,8 @@ footer .analysisNotes+h3{border-top:1px solid var(--line);padding-top:1.15em}
 #opts button{min-width:0;min-height:44px;font-size:1rem}
 .dialogHead{flex-wrap:nowrap;gap:6px}
 .dialogHead h2{flex:1}
+@media(max-width:480px){
+ #filterBox{gap:8px}
+ #filterBox .select{flex-basis:100%}
+ #filterBox button{width:100%}
+}

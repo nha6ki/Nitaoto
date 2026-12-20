@@ -31,7 +31,7 @@ function paintShelf(){
 }
 function showSection(name){
  $('catalogLoading').hidden=true;
- section=name;$('query').value='';$('family').value='';$('new').checked=false;
+ section=name;$('query').value='';$('family').value='';
  $('items').scrollTop=0;cur=null;filter()
 }
 for(const b of document.querySelectorAll('[data-view]'))b.onclick=()=>{
@@ -75,11 +75,11 @@ $('filters').onclick=()=>{
  $('filterBox').hidden=!$('filterBox').hidden;$('filters').setAttribute('aria-expanded',!$('filterBox').hidden)
 };
 function hasFilters(){
- return !!($('query').value.trim()||$('family').value||$('new').checked)
+ return !!($('query').value.trim()||$('family').value)
 }
 function clearFilters(){
- $('query').value=$('family').value='';$('new').checked=false;
- if(location.hash==='#added'||location.hash.startsWith('#clip-')){history.replaceState(null,'',location.pathname)}
+ $('query').value=$('family').value='';
+ if(location.hash.startsWith('#clip-')){history.replaceState(null,'',location.pathname)}
 }
 $('reset').onclick=()=>{clearFilters();filter()};
 $('recover').onclick=()=>{
@@ -179,7 +179,7 @@ function listRows(){
  list.replaceChildren(fragment);list.scrollTop=page===previous?scroll:0;
  if(focus)list.querySelector('[aria-pressed=true]')?.focus({preventScroll:true});
  $('listHint').textContent=cur?(shown.indexOf(cur)+1)+' / '+shown.length:'';
- const activeCount=[$('family').value,$('new').checked].filter(Boolean).length;
+ const activeCount=$('family').value?1:0;
  $('filters').classList.toggle('filtered',activeCount>0);
  $('filters').querySelector('span').textContent=tr('絞り込み')+(activeCount?(language.en?' ('+activeCount+')':'（'+activeCount+'）'):'');
  $('filters').setAttribute('aria-label',language.en?(activeCount?'Filters, '+activeCount+' active':'Filters'):activeCount?'絞り込み・'+activeCount+'件の条件を適用中':'絞り込み');
@@ -258,7 +258,7 @@ function filter(){
  const chosen=$('family').value;
  const scope=section==='all'?catalogOrder:shelf.data[section].map(id=>lookupClip.get(id)).filter(Boolean);
  const matches=scope.filter(r=>
-  (!$('new').checked||r.added)&&(!chosen||r.family===chosen||'parent:'+r.parent===chosen)&&
+  (!chosen||r.family===chosen||'parent:'+r.parent===chosen)&&
   q.every(w=>/^(fs|wm|np|soc)\d+$/.test(w)?w===r.clip_id:searchTerms.get(r.clip_id).includes(w)));
  setGroups(matches);select(matches.includes(cur)?cur:matches[0]);
 }
@@ -266,12 +266,12 @@ player.onended=()=>{if(cur&&player.currentSrc===new URL(cur.src,document.baseURI
 $('prev').onclick=()=>select(shown[shown.indexOf(cur)-1]);$('next').onclick=()=>select(shown[shown.indexOf(cur)+1]);function changedFilters(){
  $('catalogLoading').hidden=true;
  cur=null;$('items').scrollTop=0;
- if(location.hash==='#added'||location.hash.startsWith('#clip-')){
+ if(location.hash.startsWith('#clip-')){
   history.replaceState(null,'',location.pathname)
  }
  filter()
 }
-$('query').oninput=changedFilters;$('family').onchange=changedFilters;$('new').onchange=changedFilters;
+$('query').oninput=changedFilters;$('family').onchange=changedFilters;
 document.addEventListener('visibilitychange',()=>{if(document.hidden)player.pause()});
 
 const modal=$('listen');
@@ -324,12 +324,13 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden&&modal.open
 function route(){
  $('catalogLoading').hidden=true;
  const hash=location.hash;
+ if(hash==='#added')history.replaceState(null,'',location.pathname+location.search);
  if(hash==='#xy'){location.replace('listen.html');return}
  if(modal.open){halt();modal.close()}
  player.pause();
  const deep=hash.startsWith('#clip-');
  if(deep){
-  section='all';$('query').value=$('family').value='';$('new').checked=false;
+  section='all';$('query').value=$('family').value='';
   const requested=lookupClip.get(hash.slice(6));
   if(!requested){
    history.replaceState(null,'',location.pathname);
@@ -341,7 +342,6 @@ function route(){
   cur=requested;player.removeAttribute('src');filter();return
  }
  showSection(['#saved','#recent'].includes(hash)?hash.slice(1):'all');
- if(hash==='#added'){$('new').checked=true;$('filterBox').hidden=false;$('filters').setAttribute('aria-expanded','true');filter()}
 
 }
 $('catalogLoading').hidden=true;

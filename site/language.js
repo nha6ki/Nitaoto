@@ -66,7 +66,6 @@ const englishText = Object.freeze({
   "絞り込み": "Filters",
   "音の分類": "Sound category",
   "すべての分類": "All categories",
-  "新着の録音のみ": "New recordings only",
   "検索条件をクリア": "Clear filters",
   "一覧へ": "View list",
   "録音の一覧を読み込んでいます…": "Loading the catalog…",
